@@ -4285,7 +4285,7 @@
                 </div>
                 <div class="flex flex-wrap items-center justify-center gap-2">
                     ${isAdmin ? `<button onclick="window.openAddPersonnelToSched()" class="bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 px-3 py-1.5 rounded-lg font-black text-[8px] uppercase tracking-widest hover:bg-emerald-500/30"><i class="fa-solid fa-user-plus mr-1"></i> Add Personnel</button><button onclick="openScanScheduleModal()" class="bg-cyan-500/20 border border-cyan-500/30 text-cyan-400 px-3 py-1.5 rounded-lg font-black text-[8px] uppercase tracking-widest hover:bg-cyan-500/30"><i class="fa-solid fa-camera-retro mr-1"></i> Scan Sched Photo</button>` : ''}
-                    <button onclick="window.toggleSchedulerOrder()" class="bg-space-950/50 border border-white/10 text-cyan-400 px-3 py-1.5 rounded-lg font-black text-[8px] uppercase tracking-widest hover:bg-cyan-500/20">${showSchedulerOrder ? 'Hide Rank' : 'Show Rank'}</button>
+                    <button onclick="window.toggleSchedulerOrder()" class="bg-space-950/50 border border-white/10 text-cyan-400 px-3 py-1.5 rounded-lg font-black text-[8px] uppercase tracking-widest hover:bg-cyan-500/20">${showSchedulerOrder ? 'Hide Rank' : 'Show Rank'}</button><button onclick="openBreaklistModal()" class="bg-amber-500/20 border border-amber-500/30 text-amber-300 px-3 py-1.5 rounded-lg font-black text-[8px] uppercase tracking-widest hover:bg-amber-500/30 transition-all"><i class="fa-solid fa-list-check mr-1"></i> Breaklist</button>
                     <div class="flex gap-1 md:gap-2">
                         ${dayNames.map(function(name, i) {
                             var isHidden = hiddenSchedDayIndices.has(i);
@@ -5564,6 +5564,8 @@
         const file = event.target.files[0];
         if (!file) return;
 
+        await loadAliasMemoryMap();
+
         const progressBox = document.getElementById('scan-sched-progress');
         const statusText = document.getElementById('scan-sched-status');
         const previewContainer = document.getElementById('scan-sched-preview-container');
@@ -5652,9 +5654,40 @@
         }
     }
 
-    function updateScannedRowEmp(rowIdx, empNo) {
+    let aliasMemoryMap = {};
+
+    async function loadAliasMemoryMap() {
+        if (!sb) return;
+        try {
+            const { data: aliases, error } = await sb.from('employee_aliases').select('*');
+            if (aliases && Array.isArray(aliases)) {
+                aliases.forEach(a => {
+                    if (a.alias_text && a.employee_id) {
+                        aliasMemoryMap[a.alias_text.toLowerCase().trim()] = a.employee_id;
+                    }
+                });
+            }
+        } catch(e) {}
+    }
+
+    async function updateScannedRowEmp(rowIdx, empNo) {
         if (extractedScannedRows[rowIdx]) {
             extractedScannedRows[rowIdx].matchedEmpNo = empNo;
+
+            const scannedNameClean = (extractedScannedRows[rowIdx].scannedName || '').toLowerCase().trim();
+            if (scannedNameClean && empNo) {
+                aliasMemoryMap[scannedNameClean] = empNo;
+                const emp = employees.find(e => e.employee_no === empNo);
+                const empName = emp ? `${emp.first_name} ${emp.last_name || ''}`.trim() : 'Crew';
+
+                try {
+                    await sb.from('employee_aliases').upsert({
+                        alias_text: scannedNameClean,
+                        employee_id: empNo,
+                        employee_name: empName
+                    }, { onConflict: 'alias_text' });
+                } catch(e) {}
+            }
         }
     }
 
@@ -5681,7 +5714,7 @@
         let allShiftX = [];
         rowsMap.forEach(r => {
             r.words.forEach(w => {
-                if (/(\d{1,2}\s*(?:AM|PM)?\s*[-\u2013\u2014]\s*\d{1,2}\s*(?:AM|PM)?)|(\bRD\b|\bRRD\b|\bSICK\b|\bNS\b)/i.test(w.text)) {
+                if (/(\d{1,2}\s*(?:AM|PM)?\s*[-\u2013\u2014]\s*\d{1,2}\s*(?:AM|PM)?)|(\bRD\b|\bRRD\b|\bSICK\b|\bVL\b|\bSL\b|\bNS\b|\bOFF\b)/i.test(w.text)) {
                     allShiftX.push(w.x);
                 }
             });
@@ -5696,18 +5729,33 @@
         rowsMap.forEach(r => {
             r.words.sort((a,b) => a.x - b.x);
 
-            const shiftWords = r.words.filter(w => /(\d{1,2}\s*(?:AM|PM)?\s*[-\u2013\u2014]\s*\d{1,2}\s*(?:AM|PM)?)|(\bRD\b|\bRRD\b|\bSICK\b|\bNS\b)/i.test(w.text));
+            const shiftWords = r.words.filter(w => /(\d{1,2}\s*(?:AM|PM)?\s*[-\u2013\u2014]\s*\d{1,2}\s*(?:AM|PM)?)|(\bRD\b|\bRRD\b|\bSICK\b|\bVL\b|\bSL\b|\bNS\b|\bOFF\b)/i.test(w.text));
 
             if (shiftWords.length > 0) {
                 const nameWords = r.words.filter(w => w.x < shiftWords[0].x);
-                const scannedName = nameWords.map(w => w.text).join(' ').trim() || r.words[0].text;
+                const rawScannedName = nameWords.map(w => w.text).join(' ').trim() || r.words[0].text;
 
-                const matchedEmp = activeEmps.find(e => {
-                    const fn = (e.first_name || '').toLowerCase();
-                    const ln = (e.last_name || '').toLowerCase();
-                    const lineLow = scannedName.toLowerCase();
-                    return (fn.length >= 3 && lineLow.includes(fn)) || (ln.length >= 3 && lineLow.includes(ln));
-                });
+                const cleanScannedName = rawScannedName
+                    .replace(/\b(SO|ASSEMBLER|DISPATCH|FRYMAN|NOODLES|BACKUP|REGULARS|CREW|SC)\b/gi, '')
+                    .replace(/[^a-zA-Z\s]/g, '')
+                    .replace(/\s+/g, ' ')
+                    .trim() || rawScannedName;
+
+                const lineLow = cleanScannedName.toLowerCase().trim();
+
+                let matchedEmp = null;
+                const rememberedEmpNo = aliasMemoryMap[lineLow];
+                if (rememberedEmpNo) {
+                    matchedEmp = activeEmps.find(e => e.employee_no === rememberedEmpNo);
+                }
+
+                if (!matchedEmp) {
+                    matchedEmp = activeEmps.find(e => {
+                        const fn = (e.first_name || '').toLowerCase();
+                        const ln = (e.last_name || '').toLowerCase();
+                        return (fn.length >= 3 && lineLow.includes(fn)) || (ln.length >= 3 && lineLow.includes(ln));
+                    });
+                }
 
                 const shiftsByDay = {};
                 shiftWords.forEach(w => {
@@ -5720,14 +5768,14 @@
                         .replace(/\s*PM/gi, '')
                         .replace(/\s*[-\u2013\u2014]\s*/, '-');
 
-                    const m = cleanShift.match(/(\d{1,2}-\d{1,2})|(\bRD\b|\bRRD\b|\bSICK\b|\bNS\b)/i);
-                    if (m) cleanShift = m[0];
+                    const m = cleanShift.match(/(\d{1,2}-\d{1,2})|(\bRD\b|\bRRD\b|\bSICK\b|\bVL\b|\bSL\b|\bNS\b|\bOFF\b)/i);
+                    if (m) cleanShift = m[0].toUpperCase();
 
                     shiftsByDay[dayIdx] = cleanShift;
                 });
 
                 resultRows.push({
-                    scannedName: scannedName,
+                    scannedName: cleanScannedName,
                     matchedEmpNo: matchedEmp ? matchedEmp.employee_no : null,
                     shiftsByDay: shiftsByDay
                 });
@@ -5812,15 +5860,33 @@
     }
 
     // --- BREAKLIST AUTO-GENERATOR HANDLERS ---
-    function openBreaklistModal() {
+    let coffeeBreaksMap = {};
+
+    async function openBreaklistModal() {
         const modal = document.getElementById('breaklist-modal');
         if (!modal) return;
 
         const dateInput = document.getElementById('breaklist-date');
         if (dateInput && !dateInput.value) {
-            const today = getISOStr(new Date());
-            dateInput.value = today;
+            dateInput.value = getISOStr(new Date());
         }
+
+        const dateStr = dateInput?.value || getISOStr(new Date());
+
+        if (sb) {
+            try {
+                const { data: cBreaks } = await sb.from('coffee_breaks').select('*').eq('date', dateStr);
+                coffeeBreaksMap = {};
+                if (cBreaks && Array.isArray(cBreaks)) {
+                    cBreaks.forEach(b => {
+                        if (b.employee_id) coffeeBreaksMap[b.employee_id] = b;
+                    });
+                }
+            } catch(e) {
+                console.warn("Coffee breaks fetch notice:", e);
+            }
+        }
+
         renderBreaklistSheet();
         modal.classList.remove('hidden');
     }
@@ -5838,39 +5904,72 @@
         const selectedDateObj = new Date(selectedDateStr + 'T00:00:00');
         const formattedDate = `${String(selectedDateObj.getMonth() + 1).padStart(2, '0')} / ${String(selectedDateObj.getDate()).padStart(2, '0')} / ${selectedDateObj.getFullYear()}`;
 
+        const systemAccounts = ["fusion", "chowking", "admin", "nocturnal", "medal", "chowking sm clark", "admin fusion"];
         const activeEmps = (employees || []).filter(e => {
             const pos = (e.position || '').toLowerCase();
-            return !pos.includes('excrew');
+            const fullName = `${e.first_name || ''} ${e.last_name || ''}`.toLowerCase().trim();
+            const empNo = (e.employee_no || e.id || '').toLowerCase();
+            return !pos.includes('excrew') &&
+                   !systemAccounts.includes(fullName) &&
+                   !systemAccounts.includes(empNo) &&
+                   !systemAccounts.includes(pos);
         });
 
-        // 1. Group 1: MANAGEMENT (Manager, Assistant Manager, Coordinator, Supervisors)
+        // 1. Group 1: MANAGEMENT (Manager, Assistant Manager, Coordinator, Supervisors, Administrator)
         const mgmtPositions = ["manager", "assistant manager", "coordinator", "supervisor", "administrator"];
         const mgmtList = activeEmps.filter(e => {
             const pos = (e.position || '').toLowerCase();
             return mgmtPositions.some(m => pos.includes(m));
-        }).sort((a, b) => (a.first_name || '').localeCompare(b.first_name || ''));
+        }).sort((a, b) => {
+            const nameA = `${a.first_name || ''} ${a.middle_name || ''} ${a.last_name || ''}`.toUpperCase().trim();
+            const nameB = `${b.first_name || ''} ${b.middle_name || ''} ${b.last_name || ''}`.toUpperCase().trim();
 
-        // 2. Group 2: SC / SENIOR CREW (Senior Crew, SC, Team Leader)
-        const scPositions = ["senior crew", "sc", "team leader", "shift supervisor"];
+            const isEmieA = nameA.includes('EMIE') || nameA.includes('HERMINIA') || nameA.includes('ANDRES');
+            const isEmieB = nameB.includes('EMIE') || nameB.includes('HERMINIA') || nameB.includes('ANDRES');
+
+            if (isEmieA && !isEmieB) return -1;
+            if (!isEmieA && isEmieB) return 1;
+
+            return (a.first_name || '').localeCompare(b.first_name || '');
+        });
+
+        // 2. Group 2: SC / SENIOR CREW (Senior Crew, SC, Shift Supervisor)
+        const scPositions = ["senior crew", "sc", "shift supervisor"];
         const scList = activeEmps.filter(e => {
             const pos = (e.position || '').toLowerCase();
             const isMgmt = mgmtPositions.some(m => pos.includes(m));
             return !isMgmt && scPositions.some(s => pos.includes(s));
         }).sort((a, b) => (a.first_name || '').localeCompare(b.first_name || ''));
 
-        // 3. Group 3: FUSION (All remaining crew personnel)
+        // 3. Group 3: FUSION (All remaining crew personnel - Team Leaders FIRST!)
         const fusionList = activeEmps.filter(e => {
             const pos = (e.position || '').toLowerCase();
             const isMgmt = mgmtPositions.some(m => pos.includes(m));
             const isSC = scPositions.some(s => pos.includes(s));
             return !isMgmt && !isSC;
-        }).sort((a, b) => (a.first_name || '').localeCompare(b.first_name || ''));
+        }).sort((a, b) => {
+            const posA = (a.position || '').toLowerCase();
+            const posB = (b.position || '').toLowerCase();
+
+            const isTlA = posA.includes('team leader') || posA === 'tl';
+            const isTlB = posB.includes('team leader') || posB === 'tl';
+
+            if (isTlA && !isTlB) return -1;
+            if (!isTlA && isTlB) return 1;
+
+            return (a.first_name || '').localeCompare(b.first_name || '');
+        });
 
         function calculateBreaklistHours(schedText) {
-            if (!schedText || typeof schedText !== 'string') return { mnhr: '0', overtime: '', has1HrBreak: false };
+            if (!schedText || typeof schedText !== 'string') return { mnhr: '', overtime: '', has1HrBreak: false, isSick: false };
             const clean = schedText.trim().toLowerCase();
-            if (clean === 'rd' || clean === 'rrd' || clean === 'sick' || clean === 'off' || clean === 'ns' || clean === 'vacant') {
-                return { mnhr: '0', overtime: '', has1HrBreak: false };
+
+            if (clean === 'sick' || clean.includes('sick')) {
+                return { mnhr: '', overtime: '', has1HrBreak: false, isSick: true };
+            }
+
+            if (clean === 'rd' || clean === 'rrd' || clean === 'vl' || clean === 'sl' || clean === 'off' || clean === 'ns' || clean === 'vacant') {
+                return { mnhr: '', overtime: '', has1HrBreak: false, isSick: false };
             }
 
             const match = clean.match(/(\d{1,2})-(\d{1,2})/);
@@ -5888,12 +5987,13 @@
                     return {
                         mnhr: regularMnhr.toString(),
                         overtime: otHours > 0 ? otHours.toString() : '',
-                        has1HrBreak: true
+                        has1HrBreak: true,
+                        isSick: false
                     };
                 }
             }
 
-            return { mnhr: '8', overtime: '', has1HrBreak: true };
+            return { mnhr: '8', overtime: '', has1HrBreak: true, isSick: false };
         }
 
         function renderRow(emp) {
@@ -5907,6 +6007,15 @@
             }
 
             const h = calculateBreaklistHours(schedText);
+            if (h.isSick) return '';
+
+            const coffeeRec = coffeeBreaksMap[empNo] || null;
+            const timeOut = coffeeRec && coffeeRec.time_out ? coffeeRec.time_out : '';
+            const timeIn = coffeeRec && coffeeRec.time_in ? coffeeRec.time_in : '';
+
+            const sigHtml = emp.signature_uri
+                ? `<img src="${emp.signature_uri}" style="max-height: 22px; max-width: 90px; margin: 0 auto; display: block;">`
+                : '';
 
             return `
                 <tr style="height: 24px;">
@@ -5915,10 +6024,10 @@
                     <td style="border: 1px solid #000; text-align: center; font-size: 10px; font-weight: bold; color: #1565c0; padding: 2px;">${schedText}</td>
                     <td style="border: 1px solid #000; text-align: center; font-size: 10px; font-weight: bold; padding: 2px;">${h.mnhr}</td>
                     <td style="border: 1px solid #000; text-align: center; font-size: 10px; font-weight: bold; color: #cc0000; padding: 2px;">${h.overtime}</td>
-                    <td style="border: 1px solid #000; padding: 2px;"></td>
-                    <td style="border: 1px solid #000; padding: 2px;"></td>
+                    <td style="border: 1px solid #000; text-align: center; font-size: 9px; font-mono; padding: 2px;">${timeOut}</td>
+                    <td style="border: 1px solid #000; text-align: center; font-size: 9px; font-mono; color: #16a34a; padding: 2px;">${timeIn}</td>
                     <td style="border: 1px solid #000; text-align: center; font-size: 11px; font-weight: bold; color: #16a34a; padding: 2px;">${h.has1HrBreak ? '✔' : ''}</td>
-                    <td style="border: 1px solid #000; padding: 2px;"></td>
+                    <td style="border: 1px solid #000; text-align: center; padding: 2px;">${sigHtml}</td>
                 </tr>`;
         }
 
@@ -5981,13 +6090,35 @@
             sheetHtml += fusionList.map(renderRow).join('');
         }
 
+        let totalMnhrSum = 0;
+        let totalOtSum = 0;
+
+        activeEmps.forEach(emp => {
+            const empNo = emp.employee_no || emp.id || '';
+            let schedText = '';
+            if (window.weeklySchedules && Array.isArray(window.weeklySchedules)) {
+                const s = window.weeklySchedules.find(item => item.employee_id === empNo && item.date === selectedDateStr);
+                if (s) schedText = s.schedule_text || s.tag || '';
+            }
+            const h = calculateBreaklistHours(schedText);
+            if (!h.isSick) {
+                totalMnhrSum += (parseInt(h.mnhr) || 0);
+                totalOtSum += (parseInt(h.overtime) || 0);
+            }
+        });
+
         sheetHtml += `
                     </tbody>
                     <tfoot>
                         <tr style="height: 26px;">
-                            <td colspan="3" style="border: 1px solid #000; font-weight: 900; font-size: 10px; padding-left: 8px;">TOTAL MNHRS</td>
-                            <td style="border: 1px solid #000; text-align: center; font-weight: 900; font-size: 10px;"></td>
+                            <td colspan="3" style="border: 1px solid #000; font-weight: 900; font-size: 10px; padding-left: 8px; text-align: right; padding-right: 8px;">TOTAL MNHRS</td>
+                            <td style="border: 1px solid #000; text-align: center; font-weight: 900; font-size: 10px;">${totalMnhrSum}</td>
                             <td colspan="5" style="border: 1px solid #000;"></td>
+                        </tr>
+                        <tr style="height: 26px;">
+                            <td colspan="4" style="border: 1px solid #000; font-weight: 900; font-size: 10px; padding-left: 8px; text-align: right; padding-right: 8px;">TOTAL OVERTIME</td>
+                            <td style="border: 1px solid #000; text-align: center; font-weight: 900; font-size: 10px; color: #cc0000;">${totalOtSum}</td>
+                            <td colspan="4" style="border: 1px solid #000;"></td>
                         </tr>
                     </tfoot>
                 </table>
@@ -6025,7 +6156,18 @@
         const mgmtList = activeEmps.filter(e => {
             const pos = (e.position || '').toLowerCase();
             return mgmtPositions.some(m => pos.includes(m));
-        }).sort((a, b) => (a.first_name || '').localeCompare(b.first_name || ''));
+        }).sort((a, b) => {
+            const nameA = `${a.first_name || ''} ${a.middle_name || ''} ${a.last_name || ''}`.toUpperCase().trim();
+            const nameB = `${b.first_name || ''} ${b.middle_name || ''} ${b.last_name || ''}`.toUpperCase().trim();
+
+            const isEmieA = nameA.includes('EMIE') || nameA.includes('HERMINIA') || nameA.includes('ANDRES');
+            const isEmieB = nameB.includes('EMIE') || nameB.includes('HERMINIA') || nameB.includes('ANDRES');
+
+            if (isEmieA && !isEmieB) return -1;
+            if (!isEmieA && isEmieB) return 1;
+
+            return (a.first_name || '').localeCompare(b.first_name || '');
+        });
 
         const scList = activeEmps.filter(e => {
             const pos = (e.position || '').toLowerCase();
@@ -6038,7 +6180,18 @@
             const isMgmt = mgmtPositions.some(m => pos.includes(m));
             const isSC = scPositions.some(s => pos.includes(s));
             return !isMgmt && !isSC;
-        }).sort((a, b) => (a.first_name || '').localeCompare(b.first_name || ''));
+        }).sort((a, b) => {
+            const posA = (a.position || '').toLowerCase();
+            const posB = (b.position || '').toLowerCase();
+
+            const isTlA = posA.includes('team leader') || posA === 'tl';
+            const isTlB = posB.includes('team leader') || posB === 'tl';
+
+            if (isTlA && !isTlB) return -1;
+            if (!isTlA && isTlB) return 1;
+
+            return (a.first_name || '').localeCompare(b.first_name || '');
+        });
 
         function calculateBreaklistHours(schedText) {
             if (!schedText || typeof schedText !== 'string') return { mnhr: '0', overtime: '', has1HrBreak: false };
