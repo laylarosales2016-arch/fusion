@@ -5708,6 +5708,20 @@
             row.words.push({ text: w.text, x: xLeft, y: yCenter });
         });
 
+        // Detect Day Headers (MONDAY, TUESDAY, WEDNESDAY, etc.)
+        const dayNames = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
+        const detectedDayCols = {};
+
+        words.forEach(w => {
+            if (!w.text || !w.bbox) return;
+            const textUpper = w.text.toUpperCase().trim();
+            dayNames.forEach((dayName, idx) => {
+                if (textUpper.includes(dayName)) {
+                    detectedDayCols[idx] = w.bbox.x0;
+                }
+            });
+        });
+
         const resultRows = [];
         const activeEmps = (employees || []).filter(e => (e.position || '').toLowerCase() !== 'excrew');
 
@@ -5736,7 +5750,7 @@
                 const rawScannedName = nameWords.map(w => w.text).join(' ').trim() || r.words[0].text;
 
                 const cleanScannedName = rawScannedName
-                    .replace(/\b(SO|ASSEMBLER|DISPATCH|FRYMAN|NOODLES|BACKUP|REGULARS|CREW|SC)\b/gi, '')
+                    .replace(/\b(SO|ASSEMBLER|DISPATCH|FRYMAN|NOODLES|BACKUP|REGULARS|CREW|SC|KITCHEN|UNIT)\b/gi, '')
                     .replace(/[^a-zA-Z\s]/g, '')
                     .replace(/\s+/g, ' ')
                     .trim() || rawScannedName;
@@ -5753,15 +5767,37 @@
                     matchedEmp = activeEmps.find(e => {
                         const fn = (e.first_name || '').toLowerCase();
                         const ln = (e.last_name || '').toLowerCase();
-                        return (fn.length >= 3 && lineLow.includes(fn)) || (ln.length >= 3 && lineLow.includes(ln));
+                        return (fn.length >= 3 && lineLow.includes(fn)) ||
+                               (ln.length >= 3 && lineLow.includes(ln)) ||
+                               (lineLow.includes('arwin') && fn.includes('arwin')) ||
+                               (lineLow.includes('angie') && fn.includes('angelica')) ||
+                               (lineLow.includes('jep') && (fn.includes('mirwin') || fn.includes('jep'))) ||
+                               (lineLow.includes('clarence') && (fn.includes('john') || fn.includes('clarence'))) ||
+                               (lineLow.includes('kevin') && (fn.includes('mark') || fn.includes('kevin')));
                     });
                 }
 
                 const shiftsByDay = {};
                 shiftWords.forEach(w => {
-                    let dayIdx = Math.round((w.x - minX) / colWidth);
-                    if (dayIdx < 0) dayIdx = 0;
-                    if (dayIdx > 6) dayIdx = 6;
+                    let dayIdx = 0;
+                    const dayKeys = Object.keys(detectedDayCols);
+
+                    if (dayKeys.length > 0) {
+                        let bestDay = 0;
+                        let minDiff = Infinity;
+                        dayKeys.forEach(k => {
+                            const diff = Math.abs(detectedDayCols[k] - w.x);
+                            if (diff < minDiff) {
+                                minDiff = diff;
+                                bestDay = parseInt(k);
+                            }
+                        });
+                        dayIdx = bestDay;
+                    } else {
+                        dayIdx = Math.round((w.x - minX) / colWidth);
+                        if (dayIdx < 0) dayIdx = 0;
+                        if (dayIdx > 6) dayIdx = 6;
+                    }
 
                     let cleanShift = w.text.trim().toUpperCase()
                         .replace(/\s*AM/gi, '')
@@ -6013,9 +6049,13 @@
             const timeOut = coffeeRec && coffeeRec.time_out ? coffeeRec.time_out : '';
             const timeIn = coffeeRec && coffeeRec.time_in ? coffeeRec.time_in : '';
 
-            const sigHtml = emp.signature_uri
-                ? `<img src="${emp.signature_uri}" style="max-height: 22px; max-width: 90px; margin: 0 auto; display: block;">`
-                : '';
+            let sigHtml = '';
+            if (emp.signature_uri) {
+                const sigUri = emp.signature_uri.trim();
+                if (sigUri.startsWith('data:image/') || sigUri.startsWith('http://') || sigUri.startsWith('https://')) {
+                    sigHtml = `<img src="${sigUri}" style="max-height: 22px; max-width: 90px; margin: 0 auto; display: block;" onerror="this.style.display='none'">`;
+                }
+            }
 
             return `
                 <tr style="height: 24px;">
