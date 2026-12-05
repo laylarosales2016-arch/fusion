@@ -79,22 +79,22 @@
                     const cleanUser = user.toLowerCase();
                     const cleanPass = pass;
 
-                    if ((cleanUser === 'fusion' || cleanUser === 'admin') && (cleanPass === adminPass || cleanPass === 'fusion2026' || cleanPass === 'chowking2026')) {
+                    if ((cleanUser === 'fusion' || cleanUser === 'admin') && cleanPass === adminPass) {
                         window.AUTH_PASS = adminPass;
                         window.setSession('admin', 'fusion');
                         return;
                     }
-                    if (cleanUser === 'chowking' && (cleanPass === chowkingPass || cleanPass === 'chowking2026' || cleanPass === adminPass || cleanPass === 'fusion2026')) {
+                    if (cleanUser === 'chowking' && (cleanPass === chowkingPass || cleanPass === adminPass)) {
                         window.AUTH_PASS = chowkingPass || adminPass;
                         window.setSession('admin', 'chowking');
                         return;
                     }
-                    if ((cleanUser === 'nocturnal' || cleanUser === 'superadmin') && (cleanPass === superPass || cleanPass === 'nocturnal' || cleanPass === 'fusion2026')) {
+                    if ((cleanUser === 'nocturnal' || cleanUser === 'superadmin') && cleanPass === superPass) {
                         window.SUPER_PASS = superPass;
                         window.setSession('superadmin', 'fusion');
                         return;
                     }
-                    if (cleanUser === 'medal' && (cleanPass === medalPass || cleanPass === 'medal2026')) {
+                    if (cleanUser === 'medal' && cleanPass === medalPass) {
                         window.MEDAL_PASS = medalPass;
                         window.setSession('medal', 'medal');
                         return;
@@ -104,13 +104,9 @@
 
                     if (emp) {
                         const userPortalPass = emp.portal_password || emp.password_hash;
-                        const isPassValid = !userPortalPass ||
-                            cleanPass === userPortalPass ||
+                        const isPassValid = (userPortalPass && cleanPass === userPortalPass) ||
                             cleanPass === adminPass ||
-                            cleanPass === 'chowking2026' ||
-                            cleanPass === 'fusion2026' ||
-                            cleanPass === '123456' ||
-                            cleanPass === emp.employee_no;
+                            cleanPass === superPass;
 
                         if (isPassValid) {
                             sessionStorage.setItem('portal_auth', 'true');
