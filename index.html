@@ -7078,9 +7078,9 @@
                 if (isWorkingShift) {
                     const sigUri = (emp.signature_uri && emp.signature_uri.trim()) ? emp.signature_uri.trim() : generateRealisticSignatureSvg(empNo, fullName);
                     if (sigUri.startsWith('http://') || sigUri.startsWith('https://')) {
-                        sigCell = `<img src="${sigUri}" width="80" height="20" style="width:80px; height:20px; max-height:20px; max-width:80px; object-fit:contain; mix-blend-mode:multiply; filter:contrast(200%);">`;
+                          sigCell = `<img src="${sigUri}" width="100" height="24" style="width:100px; height:24px; max-height:24px; max-width:100px; object-fit:contain; mix-blend-mode:multiply; filter:contrast(350%) brightness(75%);">`;
                     } else {
-                        sigCell = `<img src="${sigUri}" width="80" height="20" style="width:80px; height:20px; max-height:20px; max-width:80px; object-fit:contain;">`;
+                        sigCell = `<img src="${sigUri}" width="100" height="24" style="width:100px; height:24px; max-height:24px; max-width:100px; object-fit:contain; filter:contrast(350%) brightness(75%);">`;
                     }
                 }
 
