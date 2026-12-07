@@ -103,7 +103,15 @@
                     let { data: emp } = await sb.from('employees').select('*').eq('employee_no', user).maybeSingle();
 
                     if (emp) {
+                        const isExcrew = (emp.position || '').toLowerCase().includes('excrew');
                         const userPortalPass = emp.portal_password || emp.password_hash;
+                        if (isExcrew || userPortalPass === '0000') {
+                            error.innerText = "Access Denied: Account is marked as Excrew or disabled.";
+                            error.classList.remove('hidden');
+                            btn.innerText = 'Establish Uplink';
+                            btn.disabled = false;
+                            return;
+                        }
                         const isPassValid = (userPortalPass && cleanPass === userPortalPass) ||
                             cleanPass === adminPass ||
                             cleanPass === superPass;
@@ -373,23 +381,25 @@
     <h2 class="text-2xl font-black tracking-tight text-white mb-2">Fusion/Chowking</h2>
     <p class="text-space-400 text-[10px] font-bold uppercase tracking-[0.3em] mb-8 opacity-60">Enter secure key to decrypt portal</p>
 
-    <div class="relative mb-4 text-left">
-        <label class="text-[10px] font-black text-cyan-400 uppercase tracking-widest ml-4 mb-2 block">System Username</label>
-        <input type="text" id="sys-user" onkeydown="if(event.key==='Enter') document.getElementById('sys-pass').focus()" placeholder="Employee ID" class="bg-space-950/80 border border-white/10 text-white rounded-xl px-6 py-4 font-semibold text-sm outline-none focus:ring-2 focus:ring-cyan-500 transition-all w-full shadow-inner">
-    </div>
-
-    <div class="relative mb-6 text-left">
-        <label class="text-[10px] font-black text-cyan-400 uppercase tracking-widest ml-4 mb-2 block">System Password</label>
-        <div class="relative">
-            <input type="password" id="sys-pass" onkeydown="if(event.key==='Enter') checkAuth()" placeholder="        " class="bg-space-950/80 border border-white/10 text-white rounded-xl px-6 py-4 pr-12 font-semibold text-sm outline-none focus:ring-2 focus:ring-cyan-500 transition-all w-full shadow-inner">
-            <button onclick="togglePassword()" class="absolute right-4 top-1/2 -translate-y-1/2 text-space-400 hover:text-cyan-400 transition-colors">
-                <i id="toggle-icon" class="fa-solid fa-eye"></i>
-            </button>
+    <form onsubmit="event.preventDefault(); checkAuth();" class="space-y-4">
+        <div class="relative mb-4 text-left">
+            <label class="text-[10px] font-black text-cyan-400 uppercase tracking-widest ml-4 mb-2 block">System Username</label>
+            <input type="text" id="sys-user" autocomplete="username" onkeydown="if(event.key==='Enter') document.getElementById('sys-pass').focus()" placeholder="Employee ID" class="bg-space-950/80 border border-white/10 text-white rounded-xl px-6 py-4 font-semibold text-sm outline-none focus:ring-2 focus:ring-cyan-500 transition-all w-full shadow-inner">
         </div>
-        <p id="auth-error" class="text-rose-400 text-[10px] font-bold uppercase tracking-widest mt-3 ml-4 hidden">Access Denied: Terminal Sync Failed</p>
-    </div>
 
-    <button onclick="checkAuth()" id="login-btn" class="w-full bg-cyan-500 hover:bg-cyan-400 text-space-950 font-black uppercase text-xs tracking-[0.2em] py-4 rounded-xl transition-all shadow-lg active:scale-95 shadow-cyan-500/10">Establish Uplink</button>
+        <div class="relative mb-6 text-left">
+            <label class="text-[10px] font-black text-cyan-400 uppercase tracking-widest ml-4 mb-2 block">System Password</label>
+            <div class="relative">
+                <input type="password" id="sys-pass" autocomplete="current-password" placeholder="        " class="bg-space-950/80 border border-white/10 text-white rounded-xl px-6 py-4 pr-12 font-semibold text-sm outline-none focus:ring-2 focus:ring-cyan-500 transition-all w-full shadow-inner">
+                <button type="button" onclick="togglePassword()" class="absolute right-4 top-1/2 -translate-y-1/2 text-space-400 hover:text-cyan-400 transition-colors">
+                    <i id="toggle-icon" class="fa-solid fa-eye"></i>
+                </button>
+            </div>
+            <p id="auth-error" class="text-rose-400 text-[10px] font-bold uppercase tracking-widest mt-3 ml-4 hidden">Access Denied: Terminal Sync Failed</p>
+        </div>
+
+        <button type="submit" id="login-btn" class="w-full bg-cyan-500 hover:bg-cyan-400 text-space-950 font-black uppercase text-xs tracking-[0.2em] py-4 rounded-xl transition-all shadow-lg active:scale-95 shadow-cyan-500/10">Establish Uplink</button>
+    </form>
 </div>
 
 
@@ -528,14 +538,14 @@
             </div>
             <div class="glass-card p-5 md:p-6 rounded-3xl border-cyan-500/20">
                 <h3 class="section-title"><i class="fa-solid fa-lock"></i> Portal Security</h3>
-                <div class="space-y-4">
+                <form onsubmit="event.preventDefault(); updatePortalPassword();" class="space-y-4">
                     <div>
                         <label class="info-label">New Portal Password</label>
-                        <input type="password" id="v-new-pass" placeholder="        " class="bg-space-950/80 border border-white/10 text-white rounded-lg px-4 py-2 font-semibold text-sm outline-none focus:ring-1 focus:ring-cyan-500 w-full mb-3">
-                        <button onclick="updatePortalPassword()" id="btn-update-pass" class="w-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 py-2 rounded-lg font-black text-[9px] uppercase tracking-widest hover:bg-cyan-500/20 transition-all">Update Key</button>
+                        <input type="password" id="v-new-pass" autocomplete="new-password" placeholder="        " class="bg-space-950/80 border border-white/10 text-white rounded-lg px-4 py-2 font-semibold text-sm outline-none focus:ring-1 focus:ring-cyan-500 w-full mb-3">
+                        <button type="submit" id="btn-update-pass" class="w-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 py-2 rounded-lg font-black text-[9px] uppercase tracking-widest hover:bg-cyan-500/20 transition-all">Update Key</button>
                         <p id="v-pass-msg" class="text-[8px] font-bold uppercase mt-2 hidden"></p>
                     </div>
-                </div>
+                </form>
             </div>
         </div>
     </div>
@@ -2033,7 +2043,8 @@
 
         let pos = document.getElementById('edit-position').value;
         let isRes = document.getElementById('edit-resigned').checked;
-        if (pos.toLowerCase() === 'excrew') isRes = true;
+        const isExcrew = pos.toLowerCase().includes('excrew');
+        if (isExcrew) isRes = true;
 
         const updatedData = {
             employee_no: currentVaultEmp.employee_no,
@@ -2067,6 +2078,11 @@
             pants_size: document.getElementById('edit-pants-size') ? document.getElementById('edit-pants-size').value : currentVaultEmp.pants_size,
             pending_suspension_days: document.getElementById('edit-pending-suspension') ? parseInt(document.getElementById('edit-pending-suspension').value) || 0 : (currentVaultEmp.pending_suspension_days || 0)
         };
+
+        if (isExcrew) {
+            updatedData.portal_password = '0000';
+            updatedData.password_hash = '0000';
+        }
 
         const certChks = document.querySelectorAll('.vault-cert-chk:checked');
         if (certChks && certChks.length > 0) {
@@ -6705,17 +6721,24 @@
             return (a.first_name || '').localeCompare(b.first_name || '');
         });
 
-        function calculateBreaklistHours(schedText) {
-            if (!schedText || typeof schedText !== 'string') return { mnhr: '', overtime: '', has1HrBreak: false, isSick: false };
-            const clean = schedText.trim().toLowerCase();
+        function calculateBreaklistHours(schedText, superscript, tag) {
+            const superClean = (superscript || '').trim().toLowerCase();
+            const tagClean = (tag || '').trim().toLowerCase();
+            const clean = (schedText || '').trim().toLowerCase();
 
-            if (clean === 'sick' || clean.includes('sick')) {
-                return { mnhr: '', overtime: '', has1HrBreak: false, isSick: true };
+            if (superClean === 'absent' || tagClean === 'absent' || clean === 'absent' || clean.includes('absent')) {
+                return { mnhr: '0', overtime: '', has1HrBreak: false, isSick: false, isAbsent: true };
             }
 
-            if (clean === 'rd' || clean === 'rrd' || clean === 'vl' || clean === 'sl' || clean === 'off' || clean === 'ns' || clean === 'vacant') {
-                return { mnhr: '', overtime: '', has1HrBreak: false, isSick: false };
+            if (clean === 'sick' || clean.includes('sick') || tagClean === 'sick' || tagClean === 'sl') {
+                return { mnhr: '', overtime: '', has1HrBreak: false, isSick: true, isAbsent: false };
             }
+
+            if (clean === 'rd' || clean === 'rrd' || clean === 'vl' || clean === 'sl' || clean === 'off' || clean === 'ns' || clean === 'vacant' || tagClean === 'rd' || tagClean === 'rrd' || tagClean === 'vl' || tagClean === 'off' || tagClean === 'ns' || tagClean === 'vacant') {
+                return { mnhr: '', overtime: '', has1HrBreak: false, isSick: false, isAbsent: false };
+            }
+
+            if (!schedText || typeof schedText !== 'string') return { mnhr: '', overtime: '', has1HrBreak: false, isSick: false, isAbsent: false };
 
             const match = clean.match(/(\d{1,2})-(\d{1,2})/);
             if (match) {
@@ -6733,12 +6756,13 @@
                         mnhr: regularMnhr.toString(),
                         overtime: otHours > 0 ? otHours.toString() : '',
                         has1HrBreak: true,
-                        isSick: false
+                        isSick: false,
+                        isAbsent: false
                     };
                 }
             }
 
-            return { mnhr: '8', overtime: '', has1HrBreak: true, isSick: false };
+            return { mnhr: '8', overtime: '', has1HrBreak: true, isSick: false, isAbsent: false };
         }
 
         function renderRow(emp) {
@@ -6746,19 +6770,20 @@
             const fullName = `${emp.first_name || ''} ${emp.middle_name || ''} ${emp.last_name || ''}`.replace(/\s+/g, ' ').trim().toUpperCase();
 
             let schedText = '';
+            let sObj = null;
             if (window.weeklySchedules && Array.isArray(window.weeklySchedules)) {
-                const s = window.weeklySchedules.find(item => item.employee_id === empNo && item.date === selectedDateStr);
-                if (s) schedText = s.schedule_text || s.tag || '';
+                sObj = window.weeklySchedules.find(item => item.employee_id === empNo && item.date === selectedDateStr);
+                if (sObj) schedText = sObj.schedule_text || sObj.tag || '';
             }
 
-            const h = calculateBreaklistHours(schedText);
+            const h = calculateBreaklistHours(schedText, sObj ? sObj.superscript : null, sObj ? sObj.tag : null);
             if (h.isSick) return '';
 
             const coffeeRec = coffeeBreaksMap[`${empNo}_${selectedDateStr}`] || null;
             const timeOut = coffeeRec && coffeeRec.time_out ? coffeeRec.time_out : '';
             const timeIn = coffeeRec && coffeeRec.time_in ? coffeeRec.time_in : '';
 
-            const isWorkingShift = Boolean(h.mnhr && h.mnhr !== '0' && h.mnhr !== '' && !h.isSick);
+            const isWorkingShift = Boolean(h.mnhr && h.mnhr !== '0' && h.mnhr !== '' && !h.isSick && !h.isAbsent);
 
             let sigHtml = '';
             if (isWorkingShift) {
@@ -6766,12 +6791,16 @@
                 sigHtml = `<div style="position: relative; height: 18px; width: 80px; margin: 0 auto; overflow: hidden;"><img src="${sigUri}" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); max-height: 18px; max-width: 80px; object-fit: contain; mix-blend-mode: multiply;" onerror="this.style.display='none'"></div>`;
             }
 
+            const displaySched = h.isAbsent ? (schedText ? `${schedText} (ABSENT)` : 'ABSENT') : schedText;
+            const schedStyle = h.isAbsent ? 'background-color: #ffcdd2; color: #cc0000; font-weight: bold;' : 'color: #1565c0;';
+            const mnhrStyle = h.isAbsent ? 'background-color: #ffcdd2; color: #cc0000; font-weight: bold;' : '';
+
             return `
                 <tr style="height: 24px; max-height: 24px;">
                     <td style="border: 1px solid #000; text-align: center; font-size: 9px; font-family: monospace; font-weight: bold; vertical-align: middle; padding: 1px 2px 5px 2px; line-height: 1.0;">${empNo}</td>
                     <td style="border: 1px solid #000; font-size: 9px; font-weight: bold; text-transform: uppercase; white-space: nowrap; vertical-align: middle; padding: 1px 6px 5px 6px; line-height: 1.0;">${fullName}</td>
-                    <td style="border: 1px solid #000; text-align: center; font-size: 9px; font-weight: bold; color: #1565c0; vertical-align: middle; padding: 1px 2px 5px 2px; line-height: 1.0;">${schedText}</td>
-                    <td style="border: 1px solid #000; text-align: center; font-size: 9px; font-weight: bold; vertical-align: middle; padding: 1px 2px 5px 2px; line-height: 1.0;">${h.mnhr}</td>
+                    <td style="border: 1px solid #000; text-align: center; font-size: 9px; font-weight: bold; ${schedStyle} vertical-align: middle; padding: 1px 2px 5px 2px; line-height: 1.0;">${displaySched}</td>
+                    <td style="border: 1px solid #000; text-align: center; font-size: 9px; font-weight: bold; ${mnhrStyle} vertical-align: middle; padding: 1px 2px 5px 2px; line-height: 1.0;">${h.mnhr}</td>
                     <td style="border: 1px solid #000; text-align: center; font-size: 9px; font-weight: bold; color: #cc0000; vertical-align: middle; padding: 1px 2px 5px 2px; line-height: 1.0;">${h.overtime}</td>
                     <td style="border: 1px solid #000; text-align: center; font-size: 8.5px; font-mono; vertical-align: middle; padding: 1px 2px 5px 2px; line-height: 1.0;">${timeOut}</td>
                     <td style="border: 1px solid #000; text-align: center; font-size: 8.5px; font-mono; color: #16a34a; vertical-align: middle; padding: 1px 2px 5px 2px; line-height: 1.0;">${timeIn}</td>
@@ -6993,17 +7022,24 @@
                 return (a.first_name || '').localeCompare(b.first_name || '');
             });
 
-            function calculateBreaklistHours(schedText) {
-                if (!schedText || typeof schedText !== 'string') return { mnhr: '', overtime: '', has1HrBreak: false, isSick: false };
-                const clean = schedText.trim().toLowerCase();
+            function calculateBreaklistHours(schedText, superscript, tag) {
+                const superClean = (superscript || '').trim().toLowerCase();
+                const tagClean = (tag || '').trim().toLowerCase();
+                const clean = (schedText || '').trim().toLowerCase();
 
-                if (clean === 'sick' || clean.includes('sick')) {
-                    return { mnhr: '', overtime: '', has1HrBreak: false, isSick: true };
+                if (superClean === 'absent' || tagClean === 'absent' || clean === 'absent' || clean.includes('absent')) {
+                    return { mnhr: '0', overtime: '', has1HrBreak: false, isSick: false, isAbsent: true };
                 }
 
-                if (clean === 'rd' || clean === 'rrd' || clean === 'vl' || clean === 'sl' || clean === 'off' || clean === 'ns' || clean === 'vacant') {
-                    return { mnhr: '', overtime: '', has1HrBreak: false, isSick: false };
+                if (clean === 'sick' || clean.includes('sick') || tagClean === 'sick' || tagClean === 'sl') {
+                    return { mnhr: '', overtime: '', has1HrBreak: false, isSick: true, isAbsent: false };
                 }
+
+                if (clean === 'rd' || clean === 'rrd' || clean === 'vl' || clean === 'sl' || clean === 'off' || clean === 'ns' || clean === 'vacant' || tagClean === 'rd' || tagClean === 'rrd' || tagClean === 'vl' || tagClean === 'off' || tagClean === 'ns' || tagClean === 'vacant') {
+                    return { mnhr: '', overtime: '', has1HrBreak: false, isSick: false, isAbsent: false };
+                }
+
+                if (!schedText || typeof schedText !== 'string') return { mnhr: '', overtime: '', has1HrBreak: false, isSick: false, isAbsent: false };
 
                 const match = clean.match(/(\d{1,2})-(\d{1,2})/);
                 if (match) {
@@ -7021,12 +7057,13 @@
                             mnhr: regularMnhr.toString(),
                             overtime: otHours > 0 ? otHours.toString() : '',
                             has1HrBreak: true,
-                            isSick: false
+                            isSick: false,
+                            isAbsent: false
                         };
                     }
                 }
 
-                return { mnhr: '8', overtime: '', has1HrBreak: true, isSick: false };
+                return { mnhr: '8', overtime: '', has1HrBreak: true, isSick: false, isAbsent: false };
             }
 
             let html = `<table border="1" style="border-collapse: collapse; width: 100%; margin-bottom: 20px;">`;
@@ -7052,12 +7089,13 @@
                 const empNo = emp.employee_no || emp.id || '';
                 const fullName = `${emp.first_name || ''} ${emp.middle_name || ''} ${emp.last_name || ''}`.replace(/\s+/g, ' ').trim().toUpperCase();
                 let schedText = '';
+                let sObj = null;
                 if (window.weeklySchedules && Array.isArray(window.weeklySchedules)) {
-                    const s = window.weeklySchedules.find(item => item.employee_id === empNo && item.date === selectedDateStr);
-                    if (s) schedText = s.schedule_text || s.tag || '';
+                    sObj = window.weeklySchedules.find(item => item.employee_id === empNo && item.date === selectedDateStr);
+                    if (sObj) schedText = sObj.schedule_text || sObj.tag || '';
                 }
 
-                const h = calculateBreaklistHours(schedText);
+                const h = calculateBreaklistHours(schedText, sObj ? sObj.superscript : null, sObj ? sObj.tag : null);
                 if (h.isSick) return '';
 
                 const mnhrVal = parseInt(h.mnhr) || 0;
@@ -7069,7 +7107,7 @@
                 const timeOut = coffeeRec && coffeeRec.time_out ? coffeeRec.time_out : '';
                 const timeIn = coffeeRec && coffeeRec.time_in ? coffeeRec.time_in : '';
 
-                const isWorkingShift = Boolean(h.mnhr && h.mnhr !== '0' && h.mnhr !== '' && !h.isSick);
+                const isWorkingShift = Boolean(h.mnhr && h.mnhr !== '0' && h.mnhr !== '' && !h.isSick && !h.isAbsent);
                 let sigCell = '';
                 if (isWorkingShift) {
                     const sigUri = (emp.signature_uri && emp.signature_uri.trim()) ? emp.signature_uri.trim() : generateRealisticSignatureSvg(empNo, fullName);
@@ -7080,11 +7118,15 @@
                     }
                 }
 
-                let rowHtml = `<tr style="height: 24px; max-height: 24px; overflow: hidden;">`;
+                const displaySched = h.isAbsent ? (schedText ? `${schedText} (ABSENT)` : 'ABSENT') : schedText;
+                const schedTdStyle = h.isAbsent ? ' style="background-color:#ffcdd2; color:#cc0000; font-weight:bold;"' : ' class="data-sched"';
+                const mnhrTdStyle = h.isAbsent ? ' style="color:#cc0000; font-weight:bold; background-color:#ffcdd2;"' : ' class="data-mnhr"';
+
+                let rowHtml = `<tr style="height: 24px; max-height: 24px;">`;
                 rowHtml += `<td class="data-id">${empNo}</td>`;
                 rowHtml += `<td class="data-name">${fullName}</td>`;
-                rowHtml += `<td class="data-sched">${schedText}</td>`;
-                rowHtml += `<td class="data-mnhr">${h.mnhr}</td>`;
+                rowHtml += `<td${schedTdStyle}>${displaySched}</td>`;
+                rowHtml += `<td${mnhrTdStyle}>${h.mnhr}</td>`;
                 rowHtml += `<td class="data-mnhr" style="color:#CC0000;">${h.overtime}</td>`;
                 rowHtml += `<td class="data-mnhr">${timeOut}</td>`;
                 rowHtml += `<td class="data-mnhr" style="color:#16A34A;">${timeIn}</td>`;
@@ -7106,29 +7148,29 @@
             return html;
         }
 
-        let sb = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">`;
-        sb += `<head><meta charset="UTF-8">`;
-        sb += `<!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>Breaklist</x:Name><x:WorksheetOptions><x:DisplayGridlines/><x:FitToPage/><x:Print><x:FitWidth>1</x:FitWidth><x:FitHeight>0</x:FitHeight></x:Print></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->`;
-        sb += `<style>`;
-        sb += `  table { border-collapse: collapse; width: max-content; font-family: Arial, sans-serif; }`;
-        sb += `  .title-row { font-weight: 900; font-size: 14pt; color: #CC0000; text-transform: uppercase; }`;
-        sb += `  .date-row { font-weight: bold; font-size: 11pt; text-align: right; }`;
-        sb += `  .header-col { background-color: #F7D674; color: #000000; font-weight: 900; font-size: 10pt; text-align: center; border: 1px solid #000000; height: 28px; white-space: nowrap; }`;
-        sb += `  .section-bar { background-color: #F7D674; color: #000000; font-weight: 900; font-size: 11pt; text-align: center; border: 1px solid #000000; height: 24px; letter-spacing: 2px; }`;
-        sb += `  .data-id { border: 1px solid #000000; font-family: Courier New, monospace; font-weight: bold; font-size: 10pt; text-align: center; height: 24px; mso-number-format:"\\@"; }`;
-        sb += `  .data-name { border: 1px solid #000000; font-family: Arial; font-weight: bold; font-size: 10pt; text-align: left; padding-left: 6px; text-transform: uppercase; height: 24px; white-space: nowrap; mso-number-format:"\\@"; }`;
-        sb += `  .data-sched { border: 1px solid #000000; font-family: Arial; font-weight: bold; font-size: 10pt; text-align: center; color: #1565C0; height: 24px; mso-number-format:"\\@"; }`;
-        sb += `  .data-mnhr { border: 1px solid #000000; font-family: Arial; font-weight: bold; font-size: 10pt; text-align: center; height: 24px; mso-number-format:"\\@"; }`;
-        sb += `  .data-blank { border: 1px solid #000000; height: 24px; mso-number-format:"\\@"; }`;
-        sb += `  .quote-cell { font-family: Arial; font-weight: bold; font-style: italic; font-size: 11pt; color: #1565C0; text-align: center; padding-top: 12px; }`;
-        sb += `</style></head><body>`;
+        let xlsHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">`;
+        xlsHtml += `<head><meta charset="UTF-8">`;
+        xlsHtml += `<!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>Breaklist</x:Name><x:WorksheetOptions><x:DisplayGridlines/><x:FitToPage/><x:Print><x:FitWidth>1</x:FitWidth><x:FitHeight>0</x:FitHeight></x:Print></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->`;
+        xlsHtml += `<style>`;
+        xlsHtml += `  table { border-collapse: collapse; width: max-content; font-family: Arial, sans-serif; }`;
+        xlsHtml += `  .title-row { font-weight: 900; font-size: 14pt; color: #CC0000; text-transform: uppercase; }`;
+        xlsHtml += `  .date-row { font-weight: bold; font-size: 11pt; text-align: right; }`;
+        xlsHtml += `  .header-col { background-color: #F7D674; color: #000000; font-weight: 900; font-size: 10pt; text-align: center; border: 1px solid #000000; height: 28px; white-space: nowrap; }`;
+        xlsHtml += `  .section-bar { background-color: #F7D674; color: #000000; font-weight: 900; font-size: 11pt; text-align: center; border: 1px solid #000000; height: 24px; letter-spacing: 2px; }`;
+        xlsHtml += `  .data-id { border: 1px solid #000000; font-family: Courier New, monospace; font-weight: bold; font-size: 10pt; text-align: center; height: 24px; mso-number-format:"\\@"; }`;
+        xlsHtml += `  .data-name { border: 1px solid #000000; font-family: Arial; font-weight: bold; font-size: 10pt; text-align: left; padding-left: 6px; text-transform: uppercase; height: 24px; white-space: nowrap; mso-number-format:"\\@"; }`;
+        xlsHtml += `  .data-sched { border: 1px solid #000000; font-family: Arial; font-weight: bold; font-size: 10pt; text-align: center; color: #1565C0; height: 24px; mso-number-format:"\\@"; }`;
+        xlsHtml += `  .data-mnhr { border: 1px solid #000000; font-family: Arial; font-weight: bold; font-size: 10pt; text-align: center; height: 24px; mso-number-format:"\\@"; }`;
+        xlsHtml += `  .data-blank { border: 1px solid #000000; height: 24px; mso-number-format:"\\@"; }`;
+        xlsHtml += `  .quote-cell { font-family: Arial; font-weight: bold; font-style: italic; font-size: 11pt; color: #1565C0; text-align: center; padding-top: 12px; }`;
+        xlsHtml += `</style></head><body>`;
 
-        sb += generateSingleDateXlsTable(dateStr1);
-        sb += `<br><br>`;
-        sb += generateSingleDateXlsTable(dateStr2);
-        sb += `<br><div class="quote-cell">"We are not just a TEAM, we are FAMILY."</div></body></html>`;
+        xlsHtml += generateSingleDateXlsTable(dateStr1);
+        xlsHtml += `<br><br>`;
+        xlsHtml += generateSingleDateXlsTable(dateStr2);
+        xlsHtml += `<br><div class="quote-cell">"We are not just a TEAM, we are FAMILY."</div></body></html>`;
 
-        const blob = new Blob([sb], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+        const blob = new Blob([xlsHtml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
