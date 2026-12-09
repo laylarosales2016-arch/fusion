@@ -3053,7 +3053,51 @@
         openIRFormModalWithData(r);
     }
 
-    function openIRFormModalWithData(r) {
+    async function getEmployeeScheduledShiftTime(empNo, dateStr) {
+        const empClean = String(empNo || '').trim();
+        const empIdClean = (currentVaultEmp ? String(currentVaultEmp.id || '').trim() : '');
+
+        // 1. Check local weeklySchedules array
+        const scheds = window.weeklySchedules || (typeof weeklySchedules !== 'undefined' ? weeklySchedules : []);
+        if (Array.isArray(scheds)) {
+            const s = scheds.find(item => {
+                const itemEmp = String(item.employee_id || item.employeeId || '').trim();
+                return (itemEmp === empClean || (empIdClean && itemEmp === empIdClean)) && item.date === dateStr;
+            });
+            if (s) {
+                const txt = s.schedule_text || s.scheduleText || s.schedule || s.tag || '';
+                if (txt && !txt.toLowerCase().includes('min')) {
+                    return txt;
+                }
+            }
+        }
+
+        // 2. Query Supabase directly from employee_schedules table
+        try {
+            const { data } = await sb.from('employee_schedules')
+                .select('*')
+                .eq('date', dateStr);
+
+            if (data && data.length > 0) {
+                const s = data.find(item => {
+                    const itemEmp = String(item.employee_id || item.employeeId || '').trim();
+                    return itemEmp === empClean || (empIdClean && itemEmp === empIdClean);
+                });
+                if (s) {
+                    const txt = s.schedule_text || s.scheduleText || s.schedule || s.tag || '';
+                    if (txt && !txt.toLowerCase().includes('min')) {
+                        return txt;
+                    }
+                }
+            }
+        } catch (e) {
+            console.error("Error querying employee_schedules for shift time:", e);
+        }
+
+        return '08:00 AM - 05:00 PM';
+    }
+
+    async function openIRFormModalWithData(r) {
         window.currentIRData = r;
         let modal = document.getElementById('ir-form-modal');
         if (!modal) {
@@ -3063,13 +3107,15 @@
             document.body.appendChild(modal);
         }
 
+        const empNoClean = String(r.employee_id || r.employeeId || (currentVaultEmp ? currentVaultEmp.employee_no || currentVaultEmp.id : '')).trim();
         const empName = r.offender_name || (currentVaultEmp ? `${currentVaultEmp.first_name} ${currentVaultEmp.last_name}` : 'Employee');
         const empPos = (currentVaultEmp ? currentVaultEmp.position : 'Crew Member') || 'Crew Member';
         const storeName = 'Chowking SM Clark';
         const incDate = r.incident_date || r.date || new Date().toISOString().split('T')[0];
-        const incTime = r.incident_time || '08:00 AM - 05:00 PM';
+
+        const rawTime = r.incident_time || '';
+        const incTime = (rawTime && !rawTime.toLowerCase().includes('min')) ? rawTime : await getEmployeeScheduledShiftTime(empNoClean, incDate);
         const incPlace = 'Chowking SM Clark';
-        const witness = r.witnessed_by || '';
         const offense = r.rule_description || r.title || 'Tardiness: Late arrival';
         const existingExplanation = r.explanation || '';
 
@@ -3105,7 +3151,6 @@
                     <div>📅 <strong>Date:</strong> ${incDate}</div>
                     <div>⏰ <strong>Scheduled Shift Time:</strong> ${incTime}</div>
                     <div>📍 <strong>Place:</strong> ${incPlace}</div>
-                    <div>👀 <strong>Witnessed By:</strong> ${witness || '_________________'}</div>
                 </div>
                 <div class="pt-2 border-t border-white/5 text-[11px] text-rose-300 font-bold">
                     ⚠️ <strong>Offense / Rule:</strong> ${offense}
@@ -3158,61 +3203,88 @@
         }
     }
 
-    function getScheduledTeamLeaderForDate(dateStr) {
-        const leaderKeywords = ["team leader", "tl", "so", "manager", "assistant manager", "supervisor", "mod"];
+    function getScheduledTeamLeaderForDate(dateStr, excludeEmpIdOrName) {
+        const leaderKeywords = ["team leader", "tl"];
+        const scheds = window.weeklySchedules || (typeof weeklySchedules !== 'undefined' ? weeklySchedules : []);
+        const emps = window.employees || (typeof allEmployeesList !== 'undefined' ? allEmployeesList : []);
 
-        if (Array.isArray(window.cachedSchedules) && Array.isArray(window.employees)) {
-            for (const s of window.cachedSchedules) {
+        const excludeClean = String(excludeEmpIdOrName || '').trim().toLowerCase();
+
+        if (Array.isArray(scheds) && Array.isArray(emps)) {
+            for (const s of scheds) {
                 if (s.date === dateStr) {
-                    const empId = s.employee_id || s.employeeId;
-                    const emp = window.employees.find(e => String(e.employee_no || e.id || '').trim() === String(empId).trim());
+                    const empId = String(s.employee_id || s.employeeId || '').trim();
+                    const emp = emps.find(e => String(e.employee_no || e.employeeNo || e.id || '').trim() === empId);
                     if (emp) {
-                        const pos = String(s.position || emp.position || '').toLowerCase();
-                        const text = String(s.schedule_text || s.scheduleText || s.tag || '').toLowerCase();
-                        const isOff = text.includes('rd') || text.includes('off') || text.includes('absent');
+                        const fullName = `${emp.first_name || emp.firstName || ''} ${emp.last_name || emp.lastName || ''}`.trim();
+                        const empNo = String(emp.employee_no || emp.employeeNo || emp.id || '').trim().toLowerCase();
 
-                        if (!isOff && leaderKeywords.some(k => pos.includes(k))) {
-                            return {
-                                name: `${emp.first_name || ''} ${emp.last_name || ''}`.trim(),
-                                position: emp.position || s.position || "Team Leader"
-                            };
+                        const isSamePerson = (excludeClean.length > 0) && (
+                            empNo === excludeClean ||
+                            fullName.toLowerCase() === excludeClean ||
+                            excludeClean.includes(fullName.toLowerCase()) ||
+                            fullName.toLowerCase().includes(excludeClean)
+                        );
+
+                        if (!isSamePerson) {
+                            const pos = String(s.position || emp.position || '').toLowerCase();
+                            const text = String(s.schedule_text || s.scheduleText || s.tag || '').toLowerCase();
+                            const isOff = text.includes('rd') || text.includes('off') || text.includes('absent');
+
+                            if (!isOff && leaderKeywords.some(k => pos.includes(k))) {
+                                return {
+                                    name: fullName,
+                                    position: "Team Leader"
+                                };
+                            }
                         }
                     }
                 }
             }
         }
 
-        if (Array.isArray(window.employees)) {
-            const tl = window.employees.find(e => {
+        if (Array.isArray(emps)) {
+            const tl = emps.find(e => {
+                const fullName = `${e.first_name || e.firstName || ''} ${e.last_name || e.lastName || ''}`.trim();
+                const empNo = String(e.employee_no || e.employeeNo || e.id || '').trim().toLowerCase();
+                const isSamePerson = (excludeClean.length > 0) && (
+                    empNo === excludeClean ||
+                    fullName.toLowerCase() === excludeClean ||
+                    excludeClean.includes(fullName.toLowerCase()) ||
+                    fullName.toLowerCase().includes(excludeClean)
+                );
                 const pos = String(e.position || '').toLowerCase();
-                return leaderKeywords.some(k => pos.includes(k)) && !e.is_resigned;
+                return !isSamePerson && leaderKeywords.some(k => pos.includes(k)) && !e.is_resigned && !e.isResigned;
             });
             if (tl) {
                 return {
-                    name: `${tl.first_name || ''} ${tl.last_name || ''}`.trim(),
-                    position: tl.position || "Team Leader"
+                    name: `${tl.first_name || tl.firstName || ''} ${tl.last_name || tl.lastName || ''}`.trim(),
+                    position: "Team Leader"
                 };
             }
         }
 
-        return { name: "Store Manager / MOD", position: "Superior / MOD" };
+        return { name: "Team Leader", position: "Team Leader" };
     }
 
-    function printOfficialIRForm(reportId) {
+    async function printOfficialIRForm(reportId) {
         const reports = window.cachedIncidentReports || window.currentPendingIRs || [];
         let r = reports.find(item => item.id === reportId) || window.currentIRData;
         if (!r) return alert("Incident report data not available for printing.");
 
+        const empNoClean = String(r.employee_id || r.employeeId || (currentVaultEmp ? currentVaultEmp.employee_no || currentVaultEmp.id : '')).trim();
         const empName = r.offender_name || (currentVaultEmp ? `${currentVaultEmp.first_name} ${currentVaultEmp.last_name}` : 'Employee');
         const empPos = (currentVaultEmp ? currentVaultEmp.position : 'Crew Member') || 'Crew Member';
         const storeName = 'Chowking SM Clark';
         const incDate = r.incident_date || r.date || new Date().toISOString().split('T')[0];
-        const incTime = r.incident_time || '08:00 AM - 05:00 PM';
+
+        const rawTime = r.incident_time || '';
+        const incTime = (rawTime && !rawTime.toLowerCase().includes('min')) ? rawTime : await getEmployeeScheduledShiftTime(empNoClean, incDate);
         const incPlace = 'Chowking SM Clark';
 
-        const tl = getScheduledTeamLeaderForDate(incDate);
-        const witnessName = (r.witnessed_by && r.witnessed_by !== 'MOD / Superior' && r.witnessed_by !== '') ? r.witnessed_by : tl.name;
-        const witnessPos = tl.position;
+        const tl = getScheduledTeamLeaderForDate(incDate, empNoClean || empName);
+        const superiorName = tl.name;
+        const superiorPos = "Team Leader";
 
         const offense = r.rule_description || r.title || 'Tardiness: Late arrival';
         const explanation = (document.getElementById('ir-modal-explanation-input') ? document.getElementById('ir-modal-explanation-input').value : '') || r.explanation || 'No statement submitted.';
@@ -3280,9 +3352,6 @@
                             <td><strong>Time:</strong> ${incTime}</td>
                             <td><strong>Place:</strong> ${incPlace}</td>
                         </tr>
-                        <tr>
-                            <td colspan="3"><strong>Witnessed By:</strong> ${witnessName} (${witnessPos})</td>
-                        </tr>
                     </table>
                     <p style="margin-top: 8px; margin-bottom: 0;"><strong>Offense / Violation:</strong> ${offense}</p>
                     ${r.details ? `<p style="margin-top: 4px; font-style: italic; color: #444;">"${r.details}"</p>` : ''}
@@ -3297,7 +3366,7 @@
                             <div class="sig-line">Submitted By: ${empName}<br><span style="font-weight: normal; font-size: 9pt;">Date: ${incDate}</span></div>
                         </td>
                         <td>
-                            <div class="sig-line">Witnessed / Received By: ${witnessName}<br><span style="font-weight: normal; font-size: 9pt;">${witnessPos}</span></div>
+                            <div class="sig-line">Superior: ${superiorName}<br><span style="font-weight: normal; font-size: 9pt;">${superiorPos}</span></div>
                         </td>
                     </tr>
                 </table>
