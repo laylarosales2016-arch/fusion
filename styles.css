@@ -1,0 +1,195 @@
+body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background-color: #030712;
+    background-image: linear-gradient(to bottom, rgba(3, 7, 18, 0.85), rgba(11, 15, 25, 0.92)),
+                      url('https://images.unsplash.com/photo-1538370965046-79c0d6907d47?q=80&w=2070&auto=format&fit=crop');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    color: #f3f4f6;
+    min-height: 100vh;
+    width: 100%;
+    overflow-x: hidden;
+}
+
+.loader { border-top-color: #22d3ee; animation: spinner 0.6s linear infinite; }
+@keyframes spinner { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+.hidden { display: none !important; }
+
+::-webkit-scrollbar { height: 6px; width: 6px; }
+::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.01); }
+::-webkit-scrollbar-thumb { background: rgba(34, 211, 238, 0.2); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(34, 211, 238, 0.4); }
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(1) sepia(1) saturate(5) hue-rotate(140deg);
+    cursor: pointer;
+}
+.glass-card {
+    background: rgba(11, 15, 25, 0.65);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+}
+.table-header-text {
+    color: #22d3ee;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    opacity: 0.85;
+}
+.glass-badge {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 5px 14px;
+    border-radius: 9999px;
+    border: 1px solid transparent;
+}
+.badge-emerald { background: rgba(16, 185, 129, 0.12); color: #34d399; border-color: rgba(16, 185, 129, 0.25); text-shadow: 0 0 8px rgba(52, 211, 153, 0.3); }
+.badge-amber { background: rgba(245, 158, 11, 0.12); color: #fbbf24; border-color: rgba(245, 158, 11, 0.25); text-shadow: 0 0 8px rgba(251, 191, 36, 0.3); }
+.badge-rose { background: rgba(244, 63, 94, 0.12); color: #fb7185; border-color: rgba(244, 63, 94, 0.25); text-shadow: 0 0 8px rgba(251, 113, 133, 0.3); }
+.badge-cyan { background: rgba(34, 211, 238, 0.12); color: #22d3ee; border-color: rgba(34, 211, 238, 0.25); text-shadow: 0 0 8px rgba(34, 211, 238, 0.3); }
+
+.calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+.calendar-day { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 8px; font-size: 10px; font-weight: 700; transition: all 0.2s; cursor: pointer; border: 1px solid rgba(255, 255, 255, 0.03); background: rgba(255, 255, 255, 0.02); position: relative; }
+.calendar-day:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.1); }
+.day-header { font-size: 9px; font-weight: 800; color: #22d3ee; opacity: 0.6; text-transform: uppercase; text-align: center; padding-bottom: 6px; }
+
+.cal-late { background: rgba(245, 158, 11, 0.15) !important; color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+.cal-overbreak { background: rgba(249, 115, 22, 0.15) !important; color: #fb923c; border: 1px solid rgba(249, 115, 22, 0.3); }
+.cal-absent { background: rgba(244, 63, 94, 0.15) !important; color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.3); }
+.cal-present { background: rgba(16, 185, 129, 0.1) !important; color: #34d399; }
+.cal-rd { background: rgba(34, 211, 238, 0.1) !important; color: #22d3ee; }
+.cal-gold { background: rgba(251, 191, 36, 0.25) !important; color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.5); box-shadow: 0 0 10px rgba(251, 191, 36, 0.2); }
+.cal-silver { background: rgba(148, 163, 184, 0.15) !important; color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.3); }
+.cal-today { border: 2px solid #22d3ee !important; box-shadow: 0 0 15px rgba(34, 211, 238, 0.3); }
+.cal-empty { opacity: 0; pointer-events: none; }
+.cal-time { font-size: 7px; color: rgba(255, 255, 255, 0.4); margin-top: 1px; font-weight: 400; line-height: 1; }
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+.info-label { font-size: 10px; font-weight: 800; color: #22d3ee; text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 4px; display: block; opacity: 0.7; }
+.info-value { font-size: 15px; font-weight: 600; color: #f3f4f6; }
+.section-title { font-size: 11px; font-weight: 900; color: #fff; text-transform: uppercase; letter-spacing: 0.2em; padding-bottom: 8px; margin-bottom: 16px; border-bottom: 1px solid rgba(34, 211, 238, 0.2); display: flex; align-items: center; gap: 8px; }
+
+/* Scheduler Autofit Fixes */
+.sched-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    background-color: #ffffff;
+    border: 2px solid #000000;
+}
+.sched-cell {
+    border: 1px solid #000000;
+    padding: 4px 2px;
+    text-align: center;
+    vertical-align: middle;
+    font-size: 10px;
+    font-weight: bold;
+    color: #000000;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.sched-header-cat {
+    border: 1px solid #000000;
+    font-weight: 800;
+    font-style: italic;
+    font-size: 11px;
+    text-align: center;
+    padding: 6px 4px;
+    vertical-align: middle;
+}
+.sched-header-day {
+    background-color: #f4cccc;
+    color: #000000;
+    border: 1px solid #000000;
+    font-weight: bold;
+    font-size: 10px;
+    text-align: center;
+    padding: 6px 2px;
+    vertical-align: middle;
+}
+.sched-name-cell {
+    border: 1px solid #000000;
+    background-color: #ffffff;
+    color: #000000;
+    font-weight: bold;
+    font-size: 10px;
+    text-align: left;
+    padding: 4px 6px;
+    vertical-align: middle;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    width: 75px;
+}
+.sched-header-unit {
+    border: 2px solid #000000;
+    font-weight: 900;
+    font-size: 14px;
+    text-align: center;
+    padding: 8px 4px;
+    vertical-align: middle;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+
+.gold-glitter {
+    background: linear-gradient(90deg, #FFD700, #FFFACD, #FFD700, #DAA520, #FFD700);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shine 2s linear infinite;
+    font-weight: 900;
+    letter-spacing: 0.2em;
+    text-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+}
+@keyframes shine {
+    to { background-position: 200% center; }
+}
+.regular-badge {
+    border: 1px solid rgba(218, 165, 32, 0.4);
+    background: rgba(255, 215, 0, 0.05);
+    padding: 2px 8px;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    box-shadow: 0 0 15px rgba(218, 165, 32, 0.1);
+}
+.silver-glitter {
+    background: linear-gradient(90deg, #C0C0C0, #F5F5F5, #C0C0C0, #B0B0B0, #C0C0C0);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shine 2s linear infinite;
+    font-weight: 900;
+    letter-spacing: 0.2em;
+    text-shadow: 0 0 10px rgba(192, 192, 192, 0.3);
+}
+.probationary-badge {
+    border: 1px solid rgba(192, 192, 192, 0.4);
+    background: rgba(192, 192, 192, 0.05);
+    padding: 2px 8px;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    box-shadow: 0 0 15px rgba(192, 192, 192, 0.1);
+}
+
+@media (max-width: 640px) {
+    .sched-header-unit { font-size: 12px; padding: 6px 2px; }
+    .sched-name-cell { width: 60px; font-size: 9px; padding: 4px 2px; }
+    .sched-cell { font-size: 9px; padding: 4px 1px; min-height: 24px; }
+    .sched-header-cat { font-size: 9px; padding: 4px 2px; }
+    .sched-header-day { font-size: 8px; padding: 4px 1px; }
+    .sched-day-btn { width: 32px !important; height: 32px !important; font-size: 10px !important; }
+    .sched-week-label { min-width: 130px !important; font-size: 10px !important; }
+    .sched-controls-container { flex-direction: column; gap: 12px !important; align-items: center !important; }
+}
