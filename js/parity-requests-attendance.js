@@ -660,36 +660,36 @@
         if (!modal) {
             modal = document.createElement('div');
             modal.id = 'daily-summary-cal-modal';
-            modal.className = 'fixed inset-0 z-[225] flex items-center justify-center p-4 hidden backdrop-blur-xl bg-space-950/80';
+            modal.className = 'fixed inset-0 z-[225] flex items-center justify-center p-2 sm:p-4 hidden backdrop-blur-xl bg-space-950/80';
             modal.innerHTML = `
-                <div class="glass-card rounded-[2.5rem] max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden border-cyan-500/20 shadow-2xl">
-                    <div class="px-8 py-5 border-b border-white/5 flex items-center justify-between bg-space-900/60">
+                <div class="glass-card rounded-[1.5rem] max-w-xl w-full max-h-[95vh] flex flex-col overflow-hidden border-cyan-500/20 shadow-2xl">
+                    <div class="px-4 py-2.5 border-b border-white/5 flex items-center justify-between bg-space-900/60 shrink-0">
                         <div>
-                            <h3 class="text-sm font-black text-white uppercase tracking-widest">Daily Attendance Summary</h3>
-                            <p class="text-[9px] font-bold text-cyan-400 uppercase tracking-widest">Monthly Overview, Holidays & Admin Notes</p>
+                            <h3 class="text-xs font-black text-white uppercase tracking-widest">Daily Attendance Summary</h3>
+                            <p class="text-[8px] font-bold text-cyan-400 uppercase tracking-widest">Monthly Overview, Holidays & Admin Notes</p>
                         </div>
-                        <button onclick="document.getElementById('daily-summary-cal-modal').classList.add('hidden')" class="text-space-400 hover:text-white"><i class="fa-solid fa-circle-xmark text-xl"></i></button>
+                        <button onclick="document.getElementById('daily-summary-cal-modal').classList.add('hidden')" class="text-space-400 hover:text-white transition-colors"><i class="fa-solid fa-circle-xmark text-base sm:text-lg"></i></button>
                     </div>
-                    <div class="flex-1 overflow-y-auto p-6 space-y-5 custom-scrollbar">
+                    <div class="flex-1 overflow-y-auto p-3 space-y-2.5 custom-scrollbar">
                         <div class="flex items-center justify-between">
-                            <button onclick="window.changeSummaryMonth(-1)" class="w-9 h-9 rounded-xl bg-space-950 border border-white/10 text-cyan-400 hover:bg-cyan-500/20"><i class="fa-solid fa-chevron-left"></i></button>
+                            <button onclick="window.changeSummaryMonth(-1)" class="w-7 h-7 rounded-md bg-space-950 border border-white/10 text-cyan-400 hover:bg-cyan-500/20 transition-all flex items-center justify-center"><i class="fa-solid fa-chevron-left text-[10px]"></i></button>
                             <h4 id="summary-cal-month-label" class="text-xs font-black text-white uppercase tracking-widest">---</h4>
-                            <button onclick="window.changeSummaryMonth(1)" class="w-9 h-9 rounded-xl bg-space-950 border border-white/10 text-cyan-400 hover:bg-cyan-500/20"><i class="fa-solid fa-chevron-right"></i></button>
+                            <button onclick="window.changeSummaryMonth(1)" class="w-7 h-7 rounded-md bg-space-950 border border-white/10 text-cyan-400 hover:bg-cyan-500/20 transition-all flex items-center justify-center"><i class="fa-solid fa-chevron-right text-[10px]"></i></button>
                         </div>
-                        <div class="grid grid-cols-7 gap-1 text-center text-[9px] font-black text-space-400 uppercase">
+                        <div class="grid grid-cols-7 gap-1 text-center text-[8px] font-black text-space-400 uppercase">
                             <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
                         </div>
-                        <div id="summary-cal-grid" class="grid grid-cols-7 gap-1.5"></div>
-                        <div class="bg-space-950/60 p-4 rounded-2xl border border-white/10 space-y-3">
+                        <div id="summary-cal-grid" class="grid grid-cols-7 gap-1"></div>
+                        <div class="bg-space-950/60 p-2.5 rounded-lg border border-white/10 space-y-1.5">
                             <div class="flex items-center justify-between">
-                                <span id="summary-selected-date-label" class="text-xs font-black text-cyan-400 font-mono">---</span>
-                                <span id="summary-holiday-badge" class="hidden px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[9px] font-black uppercase"></span>
+                                <span id="summary-selected-date-label" class="text-[10px] sm:text-xs font-black text-cyan-400 font-mono">---</span>
+                                <span id="summary-holiday-badge" class="hidden px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[8px] font-black uppercase"></span>
                             </div>
-                            <div class="flex gap-2">
-                                <textarea id="summary-day-note-input" placeholder="Admin note for this day..." class="flex-1 bg-space-900 border border-white/10 text-white rounded-xl p-3 text-xs h-20 resize-none"></textarea>
-                                <button onclick="window.saveSummaryDayNote()" class="px-4 bg-cyan-500 text-space-950 font-black text-[10px] uppercase rounded-xl hover:bg-cyan-400">Save Note</button>
+                            <div class="flex gap-1.5 items-center">
+                                <textarea id="summary-day-note-input" placeholder="Admin note for this day..." class="flex-1 bg-space-900 border border-white/10 text-white rounded-md p-2 text-[11px] h-9 resize-none outline-none focus:ring-1 focus:ring-cyan-500/50 leading-tight"></textarea>
+                                <button onclick="window.saveSummaryDayNote()" class="h-9 px-3 bg-cyan-500 text-space-950 font-black text-[9px] uppercase rounded-md hover:bg-cyan-400 transition-colors shrink-0">Save Note</button>
                             </div>
-                            <div id="summary-day-attendance-list" class="space-y-2 pt-2 border-t border-white/5 text-xs"></div>
+                            <div id="summary-day-attendance-list" class="space-y-1 pt-1.5 border-t border-white/5 text-[11px]"></div>
                         </div>
                     </div>
                 </div>`;
@@ -737,14 +737,14 @@
             const holiday = window.getHolidayInfo(dateStr);
             const isSelected = dateStr === summarySelectedDate;
 
-            const borderCls = isSelected ? 'border-cyan-400 ring-2 ring-cyan-400/40 bg-cyan-500/20' : 'border-white/10 bg-space-950/60 hover:border-cyan-500/40';
+            const borderCls = isSelected ? 'border-cyan-400 ring-1 ring-cyan-400/50 bg-cyan-500/20' : 'border-white/10 bg-space-950/60 hover:border-cyan-500/40';
             html += `
-                <button onclick="window.selectSummaryDay('${dateStr}')" class="p-2 rounded-xl border ${borderCls} flex flex-col items-center justify-center min-h-[46px] relative transition-all">
-                    <span class="text-xs font-bold text-white">${d}</span>
-                    <div class="flex gap-0.5 mt-1">
-                        ${dayAtt.length > 0 ? `<span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>` : ''}
-                        ${(noteObj && noteObj.note) ? `<span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>` : ''}
-                        ${holiday ? `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>` : ''}
+                <button onclick="window.selectSummaryDay('${dateStr}')" class="p-0.5 rounded-md border ${borderCls} flex flex-col items-center justify-center min-h-[26px] sm:min-h-[28px] relative transition-all">
+                    <span class="text-[10px] sm:text-[11px] font-bold text-white leading-none">${d}</span>
+                    <div class="flex gap-0.5 mt-0.5">
+                        ${dayAtt.length > 0 ? `<span class="w-1 h-1 rounded-full bg-rose-400"></span>` : ''}
+                        ${(noteObj && noteObj.note) ? `<span class="w-1 h-1 rounded-full bg-cyan-400"></span>` : ''}
+                        ${holiday ? `<span class="w-1 h-1 rounded-full bg-amber-400"></span>` : ''}
                     </div>
                 </button>`;
         }
@@ -767,7 +767,7 @@
         const dayAtt = (window.allAttendance || []).filter(r => r.date === summarySelectedDate && r.status !== 'RD');
         const listEl = document.getElementById('summary-day-attendance-list');
         if (dayAtt.length === 0) {
-            listEl.innerHTML = `<p class="text-space-400 italic text-xs">No attendance issues logged for this day.</p>`;
+            listEl.innerHTML = `<p class="text-space-400 italic text-[11px]">No attendance issues logged for this day.</p>`;
         } else {
             const grouped = {};
             dayAtt.forEach(r => { (grouped[r.status] = grouped[r.status] || []).push(r); });
@@ -775,9 +775,14 @@
                 const items = recs.map(r => {
                     const emp = (window.employees || []).find(e => e.employee_no === r.employee_id || e.id === r.employee_id);
                     const name = emp ? `${emp.first_name || ''} ${emp.last_name || ''}`.trim() : r.employee_id;
-                    return `<li class="text-slate-200 ml-3">• ${name} ${r.note ? `<span class="text-rose-300 italic">(${r.note})</span>` : ''}</li>`;
+                    let formattedNote = '';
+                    if (r.note) {
+                        const rawNote = String(r.note).trim();
+                        formattedNote = (rawNote.startsWith('(') && rawNote.endsWith(')')) ? rawNote : `(${rawNote})`;
+                    }
+                    return `<li class="text-slate-200 ml-3">• ${name} ${formattedNote ? `<span class="text-rose-300 italic">${formattedNote}</span>` : ''}</li>`;
                 }).join('');
-                return `<div><p class="font-black text-cyan-300 text-[10px] uppercase">${status} (${recs.length})</p><ul class="space-y-0.5 mt-1">${items}</ul></div>`;
+                return `<div><p class="font-black text-cyan-300 text-[9px] uppercase">${status} (${recs.length})</p><ul class="space-y-0.5 mt-0.5">${items}</ul></div>`;
             }).join('');
         }
     }
