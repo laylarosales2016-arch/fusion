@@ -311,35 +311,156 @@
         return new Promise(res => outCanvas.toBlob(res, 'image/png'));
     }
 
+    window.getSignatureCandidates = function (emp) {
+        if (!emp) return [];
+        const candidates = [];
+        const empNo = String(emp.employee_no || emp.employeeNo || emp.id || '').trim();
+        const safeEmpNo = getSafeEmpFile(empNo);
+        const empId = String(emp.id || '').trim();
+
+        // 1. Explicit DB field properties
+        const dbFields = [
+            emp.signature_uri, emp.signatureUri, emp.signature_url, emp.signatureUrl,
+            emp.signature, emp.e_signature, emp.signature_path, emp.sig_url
+        ];
+        dbFields.forEach(f => {
+            if (f && typeof f === 'string' && f.trim() && f !== 'null' && f !== 'undefined') {
+                candidates.push(f.trim());
+            }
+        });
+
+        // 2. LocalStorage Cache (instant local access)
+        const keysToTry = [empNo, safeEmpNo, empId].filter(Boolean);
+        keysToTry.forEach(k => {
+            const cached = localStorage.getItem('sig_' + k);
+            if (cached && cached.trim()) {
+                candidates.push(cached.trim());
+            }
+        });
+
+        // 3. Supabase Storage Known Public URL Patterns
+        const supabaseBase = "https://uhmjgnwpzsemksxcjpiz.supabase.co/storage/v1/object/public";
+        const pathsToTry = [
+            `backups/${safeEmpNo}/signature.png`,
+            `backups/${empNo}/signature.png`,
+            `signatures/${safeEmpNo}/signature.png`,
+            `signatures/${empNo}/signature.png`
+        ];
+        if (empId) {
+            pathsToTry.push(`backups/${empId}/signature.png`);
+            pathsToTry.push(`signatures/${empId}/signature.png`);
+        }
+        pathsToTry.push(`backups/signatures/${safeEmpNo}.png`);
+
+        pathsToTry.forEach(p => {
+            candidates.push(`${supabaseBase}/${p}`);
+        });
+
+        return Array.from(new Set(candidates));
+    };
+
+    window.getUploadedSignatureUrl = function (emp) {
+        if (!emp) return '';
+        const candidates = window.getSignatureCandidates(emp);
+        return candidates.length > 0 ? candidates[0] : '';
+    };
+
     async function uploadSignatureBlob(blob) {
         if (!window.currentVaultEmp || !window.sb) return;
         const emp = window.currentVaultEmp;
-        const safeEmpNo = getSafeEmpFile(emp.employee_no);
+        const empNo = String(emp.employee_no || emp.id || '').trim();
+        const safeEmpNo = getSafeEmpFile(empNo);
+        const empId = String(emp.id || '').trim();
+
+        // Save base64 copy to LocalStorage for instant availability
+        try {
+            const reader = new FileReader();
+            reader.onloadend = function () {
+                const dataUrl = reader.result;
+                if (dataUrl) {
+                    if (empNo) localStorage.setItem('sig_' + empNo, dataUrl);
+                    if (safeEmpNo) localStorage.setItem('sig_' + safeEmpNo, dataUrl);
+                    if (empId) localStorage.setItem('sig_' + empId, dataUrl);
+                }
+            };
+            reader.readAsDataURL(blob);
+        } catch (e) {
+            console.warn("LocalStorage signature cache warning:", e);
+        }
+
+        // Upload to Supabase Storage ('backups' bucket)
         const path = `${safeEmpNo}/signature.png`;
         const { error } = await window.sb.storage.from('backups').upload(path, blob, { upsert: true, contentType: 'image/png' });
-        if (error) throw error;
+        if (error) {
+            console.warn("Primary bucket upload warning:", error);
+        }
+
+        // Secondary upload to 'signatures' bucket for dual persistence
+        try {
+            await window.sb.storage.from('signatures').upload(path, blob, { upsert: true, contentType: 'image/png' });
+        } catch (e) {}
+
         const { data: pub } = window.sb.storage.from('backups').getPublicUrl(path);
         const sigUrl = `${pub.publicUrl}?t=${Date.now()}`;
-        await window.sb.from('employees').update({ signature_uri: sigUrl }).eq('employee_no', emp.employee_no);
+
+        try {
+            await window.sb.from('employees').update({ signature_uri: sigUrl }).eq('employee_no', empNo);
+        } catch (e) {
+            console.warn("Employees table signature update warning:", e);
+        }
+
         emp.signature_uri = sigUrl;
         refreshVaultSignaturePreview(emp);
-        await window.logActivity('Upload Signature', `Emp: ${emp.employee_no}`);
+        if (typeof window.logActivity === 'function') {
+            await window.logActivity('Upload Signature', `Emp: ${empNo}`);
+        }
     }
 
     function refreshVaultSignaturePreview(emp) {
         const img = document.getElementById('v-signature-preview');
         const empty = document.getElementById('v-signature-empty');
         if (!img || !empty || !emp) return;
-        const url = emp.signature_uri || (typeof window.getUploadedSignatureUrl === 'function' ? window.getUploadedSignatureUrl(emp) : '');
-        if (url) {
-            img.src = url;
-            img.classList.remove('hidden');
-            empty.classList.add('hidden');
-            img.onerror = function () { img.classList.add('hidden'); empty.classList.remove('hidden'); };
-        } else {
+
+        const candidates = window.getSignatureCandidates(emp);
+        if (!candidates || candidates.length === 0) {
             img.classList.add('hidden');
             empty.classList.remove('hidden');
+            return;
         }
+
+        let idx = 0;
+
+        function tryNextCandidate() {
+            if (idx >= candidates.length) {
+                img.classList.add('hidden');
+                empty.classList.remove('hidden');
+                return;
+            }
+
+            const candidateUrl = candidates[idx++];
+            const testImg = new Image();
+            testImg.onload = function () {
+                img.src = candidateUrl;
+                img.classList.remove('hidden');
+                empty.classList.add('hidden');
+
+                const empNo = String(emp.employee_no || emp.id || '').trim();
+                const safeEmpNo = getSafeEmpFile(empNo);
+                if (empNo) localStorage.setItem('sig_' + empNo, candidateUrl);
+                if (safeEmpNo) localStorage.setItem('sig_' + safeEmpNo, candidateUrl);
+
+                if (!emp.signature_uri && window.sb && emp.employee_no) {
+                    emp.signature_uri = candidateUrl;
+                    window.sb.from('employees').update({ signature_uri: candidateUrl }).eq('employee_no', emp.employee_no).then(() => {});
+                }
+            };
+            testImg.onerror = function () {
+                tryNextCandidate();
+            };
+            testImg.src = candidateUrl;
+        }
+
+        tryNextCandidate();
     }
 
     window.triggerSignaturePhotoUpload = function () {

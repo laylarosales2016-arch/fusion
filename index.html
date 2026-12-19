@@ -7200,12 +7200,23 @@
 
     function getUploadedSignatureUrl(emp) {
         if (!emp) return '';
+        if (typeof window.getSignatureCandidates === 'function') {
+            const candidates = window.getSignatureCandidates(emp);
+            if (candidates && candidates.length > 0) return candidates[0];
+        }
         const customUri = (emp.signature_uri && emp.signature_uri.trim()) ||
                           (emp.signatureUri && emp.signatureUri.trim()) ||
                           (emp.signature_url && emp.signature_url.trim()) ||
                           (emp.signature && emp.signature.trim()) || '';
         if (customUri && customUri !== 'null' && customUri !== 'undefined') {
             return customUri;
+        }
+        const empNo = String(emp.employee_no || emp.employeeNo || emp.id || '').trim();
+        if (empNo) {
+            const safeEmpNo = empNo.replace(/[^a-zA-Z0-9_-]/g, '');
+            const cached = localStorage.getItem('sig_' + empNo) || localStorage.getItem('sig_' + safeEmpNo);
+            if (cached) return cached;
+            return `https://uhmjgnwpzsemksxcjpiz.supabase.co/storage/v1/object/public/backups/${safeEmpNo}/signature.png`;
         }
         return '';
     }
