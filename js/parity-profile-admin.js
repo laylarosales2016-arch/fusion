@@ -58,7 +58,7 @@
             pill = document.createElement('button');
             pill.id = 'btn-headcount-settings';
             pill.onclick = window.openHeadcountModal;
-            pill.className = "h-10.5 px-4 flex items-center justify-center bg-space-950/90 border border-cyan-500/30 text-cyan-300 rounded-xl font-bold text-[10px] uppercase tracking-widest hover:bg-cyan-500/20 transition-all whitespace-nowrap shadow-inner";
+            pill.className = "bg-space-950/90 border border-cyan-500/30 text-cyan-300 rounded-xl px-4 py-3 font-bold text-[10px] uppercase tracking-widest hover:bg-cyan-500/20 transition-all whitespace-nowrap shadow-inner";
             adminControls.insertBefore(pill, adminControls.firstChild);
         }
         const current = getComputedHeadcount();

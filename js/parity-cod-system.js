@@ -753,7 +753,7 @@
             const logsBtn = document.createElement('button');
             logsBtn.id = 'btn-activity-logs';
             logsBtn.onclick = window.openActivityLogsModal;
-            logsBtn.className = "h-10.5 px-4 flex items-center justify-center bg-space-950/90 border border-white/10 text-slate-300 rounded-xl font-bold text-[10px] uppercase tracking-widest hover:text-cyan-300 transition-all whitespace-nowrap shadow-inner";
+            logsBtn.className = "bg-space-950/90 border border-white/10 text-slate-300 rounded-xl px-4 py-3 font-bold text-[10px] uppercase tracking-widest hover:text-cyan-300 transition-all whitespace-nowrap shadow-inner";
             logsBtn.innerHTML = `<i class="fa-solid fa-clock-rotate-left mr-2 text-[8px]"></i>Activity Logs`;
             adminControls.appendChild(logsBtn);
         }

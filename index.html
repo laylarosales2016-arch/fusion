@@ -416,53 +416,57 @@
             </div>
             <div class="flex flex-wrap items-center gap-2 shrink-0">
                 <div id="top-admin-tools" class="hidden flex flex-wrap items-center gap-2">
-                    <button id="btn-mallid-renewal-alert" onclick="openMallIdRenewalWarningModal()" class="hidden h-10.5 px-4 flex items-center justify-center bg-rose-500/20 border border-rose-500/30 text-rose-400 rounded-xl font-bold text-[10px] uppercase tracking-widest hover:bg-rose-500/30 transition-all whitespace-nowrap shadow-inner">
+                    <button id="btn-mallid-renewal-alert" onclick="openMallIdRenewalWarningModal()" class="hidden h-11 px-4 inline-flex items-center justify-center bg-rose-500/20 border border-rose-500/30 text-rose-400 rounded-xl font-bold text-[10px] uppercase tracking-widest hover:bg-rose-500/30 transition-all whitespace-nowrap shadow-inner">
                         <i class="fa-solid fa-triangle-exclamation mr-2 text-[8px]"></i>Mall ID Warnings (<span id="mallid-renewal-count">0</span>)
                     </button>
                 </div>
-                <button id="btn-back-vault" onclick="backToDashboard()" class="hidden h-10.5 px-4 flex items-center justify-center bg-space-950/90 border border-white/10 text-space-400 rounded-xl font-bold text-[10px] uppercase tracking-widest hover:text-cyan-400 transition-all shadow-inner">
+                <button id="btn-back-vault" onclick="backToDashboard()" class="hidden h-11 px-4 inline-flex items-center justify-center bg-space-950/90 border border-white/10 text-space-400 rounded-xl font-bold text-[10px] uppercase tracking-widest hover:text-cyan-400 transition-all shadow-inner">
                     <i class="fa-solid fa-house mr-2 text-[8px]"></i>Back to Vault
                 </button>
-                <button id="btn-web-folder" onclick="toggleFileKiwiModal()" class="h-10.5 px-4 flex items-center justify-center bg-space-950/90 border border-white/10 text-space-400 rounded-xl font-bold text-[10px] uppercase tracking-widest hover:text-cyan-400 transition-all shadow-inner">
+                <button id="btn-web-folder" onclick="toggleFileKiwiModal()" class="h-11 px-4 inline-flex items-center justify-center bg-space-950/90 border border-white/10 text-space-400 rounded-xl font-bold text-[10px] uppercase tracking-widest hover:text-cyan-400 transition-all shadow-inner">
                     <i class="fa-solid fa-folder-open mr-2 text-[8px]"></i>Web Folder
                 </button>
-                <button onclick="logout()" class="h-10.5 px-4 flex items-center justify-center bg-space-950/90 border border-white/10 text-space-400 rounded-xl font-bold text-[10px] uppercase tracking-widest hover:text-rose-400 transition-all shadow-inner">
+                <button onclick="logout()" class="h-11 px-4 inline-flex items-center justify-center bg-space-950/90 border border-white/10 text-space-400 rounded-xl font-bold text-[10px] uppercase tracking-widest hover:text-rose-400 transition-all shadow-inner">
                     <i class="fa-solid fa-power-off mr-2 text-[8px]"></i>Exit System
                 </button>
             </div>
         </div>
 
         <!-- Admin Controls Toolbar (Positioned below top bar to prevent layout overlap) -->
-        <div id="admin-controls" class="hidden flex flex-wrap items-center gap-2 w-full pt-3 mt-1 border-t border-white/10">
-            <button id="btn-add-emp-action" onclick="openAddEmployeeModal()" class="hidden h-10.5 px-4 flex items-center justify-center bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 rounded-xl font-bold text-[10px] uppercase tracking-widest hover:bg-emerald-500/30 transition-all whitespace-nowrap shadow-inner">
-                <i class="fa-solid fa-user-plus mr-2 text-[8px]"></i>Add Personnel
-            </button>
-            <button id="btn-add-da-action" onclick="openDAEntryModal()" class="hidden h-10.5 px-4 flex items-center justify-center bg-rose-500/20 border border-rose-500/30 text-rose-400 rounded-xl px-4 py-3 font-bold text-[10px] uppercase tracking-widest hover:bg-rose-500/30 transition-all whitespace-nowrap shadow-inner">
-                <i class="fa-solid fa-triangle-exclamation mr-2 text-[8px]"></i>Log Incident
-            </button>
-            <button id="btn-add-attrition-action" onclick="openAttritionEntryModal()" class="hidden h-10.5 px-4 flex items-center justify-center bg-amber-500/20 border border-amber-500/30 text-amber-400 rounded-xl font-bold text-[10px] uppercase tracking-widest hover:bg-amber-500/30 transition-all whitespace-nowrap shadow-inner">
-                <i class="fa-solid fa-user-minus mr-2 text-[8px]"></i>Log Detachment
-            </button>
-            <button id="btn-export-masterlist-action" onclick="exportMasterlistCSV()" class="hidden h-10.5 px-4 flex items-center justify-center bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 rounded-xl font-bold text-[10px] uppercase tracking-widest hover:bg-emerald-500/30 transition-all whitespace-nowrap shadow-inner">
-                <i class="fa-solid fa-file-excel mr-2 text-[8px]"></i>Export Masterlist
-            </button>
-            <button id="btn-open-breaklist" onclick="openBreaklistModal()" class="hidden h-10.5 px-4 flex items-center justify-center bg-amber-500/20 border border-amber-500/30 text-amber-300 rounded-xl font-bold text-[10px] uppercase tracking-widest hover:bg-amber-500/30 transition-all whitespace-nowrap shadow-inner">
-                <i class="fa-solid fa-list-check mr-2 text-[8px]"></i>Breaklist
-            </button>
-
-            <div id="da-filter-container" class="hidden flex flex-wrap items-center gap-2 w-full sm:w-auto">
-                <select id="da-name-select" onchange="renderMain()" class="h-10.5 px-3 bg-space-950/90 border border-white/10 text-slate-200 rounded-xl font-semibold text-xs outline-none focus:ring-2 focus:ring-cyan-500 transition-all flex-1 sm:w-52 shadow-inner">
-                    <option value="">All Crew Personnel...</option>
-                </select>
-                <input type="text" id="da-search" oninput="renderMain()" placeholder="Search..." class="h-10.5 px-3 bg-space-950/90 border border-white/10 text-slate-200 rounded-xl font-semibold text-xs outline-none focus:ring-2 focus:ring-cyan-500 transition-all flex-1 sm:w-36 shadow-inner">
-                <button id="btn-excrew-filter" onclick="toggleExcrew()" class="hidden h-10.5 px-4 flex items-center justify-center bg-space-950/90 border border-white/10 text-space-400 rounded-xl font-bold text-[10px] uppercase tracking-widest hover:text-white transition-all whitespace-nowrap shadow-inner">
-                    <i class="fa-solid fa-user-slash mr-2 text-[8px]"></i>Excrew Only
+        <div id="admin-controls" class="hidden flex flex-col sm:flex-row items-center justify-between gap-2.5 w-full pt-3 mt-1 border-t border-white/10">
+            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                <button id="btn-add-emp-action" onclick="openAddEmployeeModal()" class="hidden h-11 px-4 inline-flex items-center justify-center bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 rounded-xl font-bold text-[10px] uppercase tracking-widest hover:bg-emerald-500/30 transition-all whitespace-nowrap shadow-inner">
+                    <i class="fa-solid fa-user-plus mr-2 text-[8px]"></i>Add Personnel
                 </button>
-                <button id="btn-renewal-filter" onclick="toggleRenewalFilter()" class="hidden h-10.5 px-4 flex items-center justify-center bg-space-950/90 border border-white/10 text-space-400 rounded-xl font-bold text-[10px] uppercase tracking-widest hover:text-white transition-all whitespace-nowrap shadow-inner">
-                    <i class="fa-solid fa-rotate mr-2 text-[8px]"></i>For Renewal
+                <button id="btn-add-da-action" onclick="openDAEntryModal()" class="hidden h-11 px-4 inline-flex items-center justify-center bg-rose-500/20 border border-rose-500/30 text-rose-400 rounded-xl font-bold text-[10px] uppercase tracking-widest hover:bg-rose-500/30 transition-all whitespace-nowrap shadow-inner">
+                    <i class="fa-solid fa-triangle-exclamation mr-2 text-[8px]"></i>Log Incident
+                </button>
+                <button id="btn-add-attrition-action" onclick="openAttritionEntryModal()" class="hidden h-11 px-4 inline-flex items-center justify-center bg-amber-500/20 border border-amber-500/30 text-amber-400 rounded-xl font-bold text-[10px] uppercase tracking-widest hover:bg-amber-500/30 transition-all whitespace-nowrap shadow-inner">
+                    <i class="fa-solid fa-user-minus mr-2 text-[8px]"></i>Log Detachment
+                </button>
+                <button id="btn-export-masterlist-action" onclick="exportMasterlistCSV()" class="hidden h-11 px-4 inline-flex items-center justify-center bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 rounded-xl font-bold text-[10px] uppercase tracking-widest hover:bg-emerald-500/30 transition-all whitespace-nowrap shadow-inner">
+                    <i class="fa-solid fa-file-excel mr-2 text-[8px]"></i>Export Masterlist
+                </button>
+                <button id="btn-open-breaklist" onclick="openBreaklistModal()" class="hidden h-11 px-4 inline-flex items-center justify-center bg-amber-500/20 border border-amber-500/30 text-amber-300 rounded-xl font-bold text-[10px] uppercase tracking-widest hover:bg-amber-500/30 transition-all whitespace-nowrap shadow-inner">
+                    <i class="fa-solid fa-list-check mr-2 text-[8px]"></i>Breaklist
                 </button>
             </div>
-            <input type="date" id="date-picker" onchange="fetchSummary(this.value)" class="h-10.5 px-3 bg-space-950/90 border border-white/10 text-slate-200 rounded-xl font-semibold text-xs outline-none focus:ring-2 focus:ring-cyan-500 transition-all w-full sm:w-auto shadow-inner">
+
+            <div class="flex flex-wrap items-center justify-start sm:justify-end gap-2 w-full sm:w-auto ml-auto">
+                <div id="da-filter-container" class="hidden flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                    <select id="da-name-select" onchange="renderMain()" class="h-11 px-3 bg-space-950/90 border border-white/10 text-slate-200 rounded-xl font-semibold text-xs outline-none focus:ring-2 focus:ring-cyan-500 transition-all w-full sm:w-48 shadow-inner">
+                        <option value="">All Crew Personnel...</option>
+                    </select>
+                    <input type="text" id="da-search" oninput="renderMain()" placeholder="Search..." class="h-11 px-3 bg-space-950/90 border border-white/10 text-slate-200 rounded-xl font-semibold text-xs outline-none focus:ring-2 focus:ring-cyan-500 transition-all w-full sm:w-36 shadow-inner">
+                    <button id="btn-excrew-filter" onclick="toggleExcrew()" class="hidden h-11 px-4 inline-flex items-center justify-center bg-space-950/90 border border-white/10 text-space-400 rounded-xl font-bold text-[10px] uppercase tracking-widest hover:text-white transition-all whitespace-nowrap shadow-inner">
+                        <i class="fa-solid fa-user-slash mr-2 text-[8px]"></i>Excrew Only
+                    </button>
+                    <button id="btn-renewal-filter" onclick="toggleRenewalFilter()" class="hidden h-11 px-4 inline-flex items-center justify-center bg-space-950/90 border border-white/10 text-space-400 rounded-xl font-bold text-[10px] uppercase tracking-widest hover:text-white transition-all whitespace-nowrap shadow-inner">
+                        <i class="fa-solid fa-rotate mr-2 text-[8px]"></i>For Renewal
+                    </button>
+                </div>
+                <input type="date" id="date-picker" onchange="fetchSummary(this.value)" class="h-11 px-3 bg-space-950/90 border border-white/10 text-slate-200 rounded-xl font-semibold text-xs outline-none focus:ring-2 focus:ring-cyan-500 transition-all w-full sm:w-auto shadow-inner">
+            </div>
         </div>
     </header>
 
