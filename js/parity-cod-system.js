@@ -746,7 +746,7 @@
         inp.click();
     };
 
-    // Inject Offence Manager button in Vault & Activity Logs button in Admin Controls
+    // Inject Offence Manager button in Vault & Activity Logs/Backup buttons in Admin Controls
     function injectModule3Controls() {
         const adminControls = document.getElementById('top-admin-tools') || document.getElementById('admin-controls');
         if (adminControls && !document.getElementById('btn-activity-logs')) {
@@ -756,6 +756,20 @@
             logsBtn.className = "bg-space-950/90 border border-white/10 text-slate-300 rounded-xl px-4 py-3 font-bold text-[10px] uppercase tracking-widest hover:text-cyan-300 transition-all whitespace-nowrap shadow-inner";
             logsBtn.innerHTML = `<i class="fa-solid fa-clock-rotate-left mr-2 text-[8px]"></i>Activity Logs`;
             adminControls.appendChild(logsBtn);
+
+            const bkBtn = document.createElement('button');
+            bkBtn.id = 'btn-json-backup';
+            bkBtn.onclick = window.exportCompleteJsonBackup;
+            bkBtn.className = "bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 rounded-xl px-4 py-3 font-bold text-[10px] uppercase tracking-widest hover:bg-emerald-500/30 transition-all whitespace-nowrap shadow-inner";
+            bkBtn.innerHTML = `<i class="fa-solid fa-download mr-2 text-[8px]"></i>JSON Backup`;
+            adminControls.appendChild(bkBtn);
+
+            const rsBtn = document.createElement('button');
+            rsBtn.id = 'btn-json-restore';
+            rsBtn.onclick = window.triggerRestoreJsonBackup;
+            rsBtn.className = "bg-amber-500/20 border border-amber-500/30 text-amber-400 rounded-xl px-4 py-3 font-bold text-[10px] uppercase tracking-widest hover:bg-amber-500/30 transition-all whitespace-nowrap shadow-inner";
+            rsBtn.innerHTML = `<i class="fa-solid fa-upload mr-2 text-[8px]"></i>Restore JSON`;
+            adminControls.appendChild(rsBtn);
         }
 
         const vaultHeaderBtns = document.querySelector('#personal-vault-container header > div:last-child');

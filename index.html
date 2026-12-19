@@ -3768,6 +3768,9 @@
         const reqBtn = document.getElementById('btn-pending-requests');
         const sumBtn = document.getElementById('btn-daily-summary-cal');
 
+        const bkBtn = document.getElementById('btn-json-backup');
+        const rsBtn = document.getElementById('btn-json-restore');
+
         if (hcPill) hcPill.classList.toggle('hidden', !isAdmin || hideHeaderTools);
         if (mallWarnBtn) {
             const cntEl = document.getElementById('mallid-renewal-count');
@@ -3778,6 +3781,8 @@
         if (logsBtn) logsBtn.classList.toggle('hidden', !isAdmin || hideHeaderTools);
         if (reqBtn) reqBtn.classList.toggle('hidden', !isAdmin || hideHeaderTools);
         if (sumBtn) sumBtn.classList.toggle('hidden', !isAdmin || hideHeaderTools);
+        if (bkBtn) bkBtn.classList.toggle('hidden', !isAdmin || hideHeaderTools);
+        if (rsBtn) rsBtn.classList.toggle('hidden', !isAdmin || hideHeaderTools);
 
         const addEmpBtn = document.getElementById('btn-add-emp-action');
         const addDaBtn = document.getElementById('btn-add-da-action');
