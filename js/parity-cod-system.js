@@ -746,30 +746,16 @@
         inp.click();
     };
 
-    // Inject Offence Manager button in Vault & Backup/Logs buttons in Admin Controls
+    // Inject Offence Manager button in Vault & Activity Logs button in Admin Controls
     function injectModule3Controls() {
-        const adminControls = document.getElementById('admin-controls');
+        const adminControls = document.getElementById('top-admin-tools') || document.getElementById('admin-controls');
         if (adminControls && !document.getElementById('btn-activity-logs')) {
             const logsBtn = document.createElement('button');
             logsBtn.id = 'btn-activity-logs';
             logsBtn.onclick = window.openActivityLogsModal;
-            logsBtn.className = "bg-space-950/90 border border-white/10 text-slate-300 rounded-xl px-4 py-3 font-bold text-[10px] uppercase tracking-widest hover:text-cyan-300 transition-all whitespace-nowrap shadow-inner";
+            logsBtn.className = "h-10.5 px-4 flex items-center justify-center bg-space-950/90 border border-white/10 text-slate-300 rounded-xl font-bold text-[10px] uppercase tracking-widest hover:text-cyan-300 transition-all whitespace-nowrap shadow-inner";
             logsBtn.innerHTML = `<i class="fa-solid fa-clock-rotate-left mr-2 text-[8px]"></i>Activity Logs`;
             adminControls.appendChild(logsBtn);
-
-            const bkBtn = document.createElement('button');
-            bkBtn.id = 'btn-json-backup';
-            bkBtn.onclick = window.exportCompleteJsonBackup;
-            bkBtn.className = "bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 rounded-xl px-4 py-3 font-bold text-[10px] uppercase tracking-widest hover:bg-emerald-500/20 transition-all whitespace-nowrap shadow-inner";
-            bkBtn.innerHTML = `<i class="fa-solid fa-download mr-2 text-[8px]"></i>JSON Backup`;
-            adminControls.appendChild(bkBtn);
-
-            const rsBtn = document.createElement('button');
-            rsBtn.id = 'btn-json-restore';
-            rsBtn.onclick = window.triggerRestoreJsonBackup;
-            rsBtn.className = "bg-amber-500/10 border border-amber-500/20 text-amber-300 rounded-xl px-4 py-3 font-bold text-[10px] uppercase tracking-widest hover:bg-amber-500/20 transition-all whitespace-nowrap shadow-inner";
-            rsBtn.innerHTML = `<i class="fa-solid fa-upload mr-2 text-[8px]"></i>Restore JSON`;
-            adminControls.appendChild(rsBtn);
         }
 
         const vaultHeaderBtns = document.querySelector('#personal-vault-container header > div:last-child');
