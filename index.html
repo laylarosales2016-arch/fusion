@@ -7221,6 +7221,86 @@
         return '';
     }
 
+    function getBreaklistSignatureHtml(emp, maxH, maxW) {
+        if (!emp) return '';
+        maxH = maxH || 20;
+        maxW = maxW || 80;
+
+        const empNo = String(emp.employee_no || emp.employeeNo || emp.id || '').trim();
+        if (!empNo) return '';
+        const safeEmpNo = empNo.replace(/[^a-zA-Z0-9_-]/g, '');
+        const empId = String(emp.id || '').trim();
+
+        const candidates = [];
+        const supabaseBase = "https://uhmjgnwpzsemksxcjpiz.supabase.co/storage/v1/object/public";
+
+        // 1. Direct Supabase Storage URL in 'backups' bucket (matches backups/{safeEmpNo}/signature.png)
+        if (safeEmpNo) candidates.push(`${supabaseBase}/backups/${safeEmpNo}/signature.png`);
+        if (empNo && empNo !== safeEmpNo) candidates.push(`${supabaseBase}/backups/${empNo}/signature.png`);
+
+        // 2. Explicit DB URI property
+        const customUri = (emp.signature_uri && emp.signature_uri.trim()) ||
+                          (emp.signatureUri && emp.signatureUri.trim()) ||
+                          (emp.signature_url && emp.signature_url.trim()) ||
+                          (emp.signature && emp.signature.trim()) || '';
+        if (customUri && customUri !== 'null' && customUri !== 'undefined') {
+            candidates.push(customUri);
+        }
+
+        // 3. LocalStorage cache
+        const keysToTry = [empNo, safeEmpNo, empId].filter(Boolean);
+        keysToTry.forEach(k => {
+            const cached = localStorage.getItem('sig_' + k);
+            if (cached && cached.trim()) {
+                candidates.push(cached.trim());
+            }
+        });
+
+        // 4. Other Supabase Storage Bucket Paths
+        if (empId) candidates.push(`${supabaseBase}/backups/${empId}/signature.png`);
+        if (safeEmpNo) candidates.push(`${supabaseBase}/signatures/${safeEmpNo}/signature.png`);
+        if (empNo && empNo !== safeEmpNo) candidates.push(`${supabaseBase}/signatures/${empNo}/signature.png`);
+        if (empId) candidates.push(`${supabaseBase}/signatures/${empId}/signature.png`);
+
+        const uniqueCandidates = Array.from(new Set(candidates));
+        if (uniqueCandidates.length === 0) return '';
+
+        const firstUrl = uniqueCandidates[0];
+        const restUrlsJson = JSON.stringify(uniqueCandidates.slice(1)).replace(/"/g, '&quot;');
+
+        return `<div style="position: relative; height: ${maxH}px; width: ${maxW}px; margin: 0 auto; overflow: hidden; display: flex; align-items: center; justify-content: center;"><img src="${firstUrl}" data-fallbacks="${restUrlsJson}" style="max-height: ${maxH}px; max-width: ${maxW}px; object-fit: contain; display: block; visibility: visible;" onerror="handleBreaklistSigError(this)" onload="this.style.visibility='visible'; this.style.display='block'; if(this.parentElement){this.parentElement.style.display='flex'; this.parentElement.style.visibility='visible';}"></div>`;
+    }
+
+    function handleBreaklistSigError(img) {
+        if (!img) return;
+        try {
+            let fallbacks = img.getAttribute('data-fallbacks');
+            if (fallbacks) {
+                let urls = JSON.parse(fallbacks);
+                if (Array.isArray(urls) && urls.length > 0) {
+                    const nextUrl = urls.shift();
+                    img.setAttribute('data-fallbacks', JSON.stringify(urls));
+
+                    img.style.visibility = 'visible';
+                    img.style.display = 'block';
+                    if (img.parentElement) {
+                        img.parentElement.style.display = 'flex';
+                        img.parentElement.style.visibility = 'visible';
+                    }
+
+                    img.src = nextUrl;
+                    return;
+                }
+            }
+        } catch(e) {
+            console.warn("Breaklist sig fallback warning:", e);
+        }
+
+        img.style.visibility = 'hidden';
+        img.style.display = 'none';
+        if (img.parentElement) img.parentElement.style.display = 'none';
+    }
+
     function renderSingleBreaklistBlock(selectedDateStr) {
         if (!selectedDateStr) return '';
         const selectedDateObj = new Date(selectedDateStr + 'T00:00:00');
@@ -7342,15 +7422,12 @@
             const timeIn = coffeeRec && coffeeRec.time_in ? coffeeRec.time_in : '';
 
             const cleanSched = (schedText || '').trim().toLowerCase();
-            const isOffOrAbsent = cleanSched === 'rd' || cleanSched === 'rrd' || cleanSched === 'vl' || cleanSched === 'sl' || cleanSched === 'off' || cleanSched === 'ns' || cleanSched === 'vacant' || cleanSched === 'absent' || cleanSched.includes('absent') || cleanSched.includes('sick');
-            const isWorkingShift = (!isOffOrAbsent && Boolean(schedText && schedText.trim())) || Boolean(h.mnhr && h.mnhr !== '0' && h.mnhr !== '' && !h.isSick && !h.isAbsent);
+            const isNotWorking = !schedText || !schedText.trim() || cleanSched === 'rd' || cleanSched === 'rrd' || cleanSched === 'vl' || cleanSched === 'sl' || cleanSched === 'off' || cleanSched === 'ns' || cleanSched === 'vacant' || cleanSched === 'absent' || cleanSched.includes('absent') || cleanSched.includes('sick') || h.isSick || h.isAbsent || !h.mnhr || h.mnhr === '0';
+            const hasWorkingSchedule = !isNotWorking;
 
             let sigHtml = '';
-            if (isWorkingShift) {
-                const sigUri = getUploadedSignatureUrl(emp);
-                if (sigUri) {
-                    sigHtml = `<div style="position: relative; height: 18px; width: 80px; margin: 0 auto; overflow: hidden;"><img src="${sigUri}" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); max-height: 18px; max-width: 80px; object-fit: contain;" onerror="this.style.visibility='hidden'"></div>`;
-                }
+            if (hasWorkingSchedule) {
+                sigHtml = getBreaklistSignatureHtml(emp, 18, 80);
             }
 
             const displaySched = h.isAbsent ? (schedText ? `${schedText} (ABSENT)` : 'ABSENT') : schedText;
@@ -7670,15 +7747,12 @@
                 const timeIn = coffeeRec && coffeeRec.time_in ? coffeeRec.time_in : '';
 
                 const cleanSched = (schedText || '').trim().toLowerCase();
-                const isOffOrAbsent = cleanSched === 'rd' || cleanSched === 'rrd' || cleanSched === 'vl' || cleanSched === 'sl' || cleanSched === 'off' || cleanSched === 'ns' || cleanSched === 'vacant' || cleanSched === 'absent' || cleanSched.includes('absent') || cleanSched.includes('sick');
-                const isWorkingShift = (!isOffOrAbsent && Boolean(schedText && schedText.trim())) || Boolean(h.mnhr && h.mnhr !== '0' && h.mnhr !== '' && !h.isSick && !h.isAbsent);
+                const isNotWorking = !schedText || !schedText.trim() || cleanSched === 'rd' || cleanSched === 'rrd' || cleanSched === 'vl' || cleanSched === 'sl' || cleanSched === 'off' || cleanSched === 'ns' || cleanSched === 'vacant' || cleanSched === 'absent' || cleanSched.includes('absent') || cleanSched.includes('sick') || h.isSick || h.isAbsent || !h.mnhr || h.mnhr === '0';
+                const hasWorkingSchedule = !isNotWorking;
 
                 let sigCell = '';
-                if (isWorkingShift) {
-                    const sigUri = getUploadedSignatureUrl(emp);
-                    if (sigUri) {
-                        sigCell = `<img src="${sigUri}" width="100" height="24" style="width:100px; height:24px; max-height:24px; max-width:100px; object-fit:contain;" onerror="this.style.visibility='hidden';">`;
-                    }
+                if (hasWorkingSchedule) {
+                    sigCell = getBreaklistSignatureHtml(emp, 22, 95);
                 }
 
                 const displaySched = h.isAbsent ? (schedText ? `${schedText} (ABSENT)` : 'ABSENT') : schedText;
