@@ -4946,6 +4946,14 @@
             const pendingDays = parseInt(emp.pending_suspension_days || emp.pendingSuspensionDays || 0);
             const pendingBadgeHtml = pendingDays > 0 ? `<div class="mt-1"><span class="px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-500/40 text-rose-300 text-[7px] font-black uppercase tracking-widest">Pending Suspension No: ${pendingDays} Days</span></div>` : '';
 
+            const phoneVal = (emp.phone_number && emp.phone_number.trim()) ||
+                             (emp.phoneNumber && emp.phoneNumber.trim()) ||
+                             (emp.contact_number && emp.contact_number.trim()) ||
+                             (emp.contact_no && emp.contact_no.trim()) ||
+                             (emp.phone && emp.phone.trim()) ||
+                             (emp.cellphone && emp.cellphone.trim()) ||
+                             (emp.mobile_number && emp.mobile_number.trim()) || '--';
+
             html += `
             <tr class="hover:bg-cyan-500/[0.04] transition-all group">
                 <td class="px-4 py-3">
@@ -4962,7 +4970,7 @@
                                 <span class="glass-badge badge-cyan !text-[7px] !py-0.2 !px-1.5 font-bold uppercase">${displayPos}</span>
                                 ${badgeHtml}
                             </div>
-                            <p class="text-[8px] text-cyan-400 font-bold uppercase tracking-wider mt-0.5">ID: ${emp.employee_no} • <span class="text-slate-300 font-medium">${emp.marital_status || 'Single'}</span></p>
+                            <p class="text-[8px] text-cyan-400 font-bold uppercase tracking-wider mt-0.5">ID: ${emp.employee_no} • <span class="text-slate-300 font-medium">${emp.marital_status || 'Single'}</span> • <span class="text-emerald-400 font-mono font-bold"><i class="fa-solid fa-phone text-[7px] mr-0.5"></i>${phoneVal}</span></p>
                             <div class="flex items-center gap-1 mt-0.5">${icons}</div>
                             ${perfScore}
                             ${activeDaHtml}
@@ -4975,6 +4983,7 @@
                         <p class="text-slate-400">Hired: <span class="text-slate-200 font-semibold">${formatDate(emp.date_hired) || '--'}</span></p>
                         <p class="text-slate-400">Tenure: <span class="text-emerald-400 font-bold">${tenure}</span></p>
                         <p class="text-slate-400">Age: <span class="text-cyan-400 font-bold">${ageText}</span></p>
+                        <p class="text-slate-400"><i class="fa-solid fa-mobile-screen-button text-[8px] text-emerald-400 mr-1"></i>Phone: <span class="text-emerald-400 font-mono font-bold">${phoneVal}</span></p>
                     </div>
                 </td>
                 <td class="px-3 py-3">
