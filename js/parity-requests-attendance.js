@@ -649,9 +649,7 @@
         const summary = (recs && recs.length > 0)
             ? recs.map(r => `${r.status}${r.note ? ': ' + r.note : ''}`).join('\n')
             : 'NO RECORD';
-        if (confirm(`Date: ${dateStr}\nStatus:\n${summary}\n\nClick OK to propose an attendance correction for this date.`)) {
-            window.openAttendanceDayEditor(dateStr);
-        }
+        alert(`📅 Date: ${new Date(dateStr).toDateString()}\n\nStatus / Remarks:\n${summary}`);
     };
 
     // 8. Daily Summary Calendar Modal (Monthly View + Holidays + Daily Notes)
