@@ -2794,6 +2794,11 @@
         if (pending.length > 0) {
             itemsHtml += `<p class="text-[10px] font-black text-rose-400 uppercase tracking-widest mb-2"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Pending IR Explanations Required (${pending.length}):</p>`;
             pending.forEach(r => {
+                const adminCloseBtn = isUserAdmin() ? `
+                    <button onclick="closeIncidentReportCase('${r.id}')" class="bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/30 font-bold text-[10px] uppercase px-3.5 py-1.5 rounded-xl transition-all flex items-center gap-1.5 shadow-sm active:scale-95">
+                        <i class="fa-solid fa-lock text-[9px]"></i> Case Closed
+                    </button>` : '';
+
                 itemsHtml += `
                 <div class="bg-rose-950/50 border border-rose-500/40 p-3.5 rounded-2xl space-y-2 mb-3">
                     <div class="flex items-center justify-between">
@@ -2802,8 +2807,11 @@
                     </div>
                     <h4 class="text-xs font-bold text-white">${r.title || 'Incident Report'}</h4>
                     <p class="text-[10px] text-slate-300">📅 Date: ${r.incident_date || r.date} • 📍 Place: ${r.place || 'Store Location'}</p>
-                    <div class="pt-2 flex justify-end">
-                        <button onclick="document.getElementById('ir-list-modal').remove(); openIRFormModal('${r.id}');" class="bg-rose-500 hover:bg-rose-400 text-white font-bold text-[10px] uppercase px-4 py-1.5 rounded-xl transition-all">Fill Up IR Form ➔</button>
+                    <div class="pt-2 flex justify-end items-center gap-2">
+                        ${adminCloseBtn}
+                        <button onclick="document.getElementById('ir-list-modal').remove(); openIRFormModal('${r.id}');" class="bg-rose-500 hover:bg-rose-400 text-white font-bold text-[10px] uppercase px-4 py-1.5 rounded-xl transition-all flex items-center gap-1">
+                            <span>Fill Up IR Form</span> ➔
+                        </button>
                     </div>
                 </div>`;
             });
@@ -2860,6 +2868,43 @@
                 ${finalHtml}
             </div>
         </div>`;
+    }
+
+    async function closeIncidentReportCase(reportId) {
+        if (!confirm("Are you sure you want to mark this Incident Case as CLOSED?\n\nThis IR will no longer pop up or require explanation for the employee.")) return;
+
+        try {
+            const { error } = await sb.from('cod_incident_reports').update({
+                status: 'RESOLVED',
+                updated_at: new Date().toISOString()
+            }).eq('id', reportId);
+
+            if (error) throw error;
+
+            if (window.currentPendingIRs) {
+                window.currentPendingIRs = window.currentPendingIRs.filter(r => r.id !== reportId);
+            }
+            if (window.userAllIRs) {
+                const match = window.userAllIRs.find(r => r.id === reportId);
+                if (match) match.status = 'RESOLVED';
+            }
+            if (window.cachedIncidentReports) {
+                const match = window.cachedIncidentReports.find(r => r.id === reportId);
+                if (match) match.status = 'RESOLVED';
+            }
+
+            alert("✅ Incident Case Closed! This IR will no longer pop up for the employee.");
+
+            if (document.getElementById('ir-list-modal')) {
+                document.getElementById('ir-list-modal').remove();
+                openPendingIRsListModal();
+            }
+            if (window.currentVaultEmp) {
+                checkPendingIRsForVault(window.currentVaultEmp);
+            }
+        } catch (err) {
+            alert("Failed to close case: " + err.message);
+        }
     }
 
     function openIRFormModal(reportId) {

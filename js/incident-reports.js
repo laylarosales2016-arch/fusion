@@ -1,5 +1,42 @@
 // Incident Report (IR) & Explanation Form Module
 
+async function closeIncidentReportCase(reportId) {
+    if (!confirm("Are you sure you want to mark this Incident Case as CLOSED?\n\nThis IR will no longer pop up or require explanation for the employee.")) return;
+
+    try {
+        const { error } = await sb.from('cod_incident_reports').update({
+            status: 'RESOLVED',
+            updated_at: new Date().toISOString()
+        }).eq('id', reportId);
+
+        if (error) throw error;
+
+        if (window.currentPendingIRs) {
+            window.currentPendingIRs = window.currentPendingIRs.filter(r => r.id !== reportId);
+        }
+        if (window.userAllIRs) {
+            const match = window.userAllIRs.find(r => r.id === reportId);
+            if (match) match.status = 'RESOLVED';
+        }
+        if (window.cachedIncidentReports) {
+            const match = window.cachedIncidentReports.find(r => r.id === reportId);
+            if (match) match.status = 'RESOLVED';
+        }
+
+        alert("✅ Incident Case Closed! This IR will no longer pop up for the employee.");
+
+        if (document.getElementById('ir-list-modal')) {
+            document.getElementById('ir-list-modal').remove();
+            if (typeof openPendingIRsListModal === 'function') openPendingIRsListModal();
+        }
+        if (window.currentVaultEmp && typeof checkPendingIRsForVault === 'function') {
+            checkPendingIRsForVault(window.currentVaultEmp);
+        }
+    } catch (err) {
+        alert("Failed to close case: " + err.message);
+    }
+}
+
 async function openIRFormModalWithData(r) {
     window.currentIRData = r;
     let modal = document.getElementById('ir-form-modal');
