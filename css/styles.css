@@ -366,24 +366,28 @@ input[type="date"]::-webkit-calendar-picker-indicator {
         display: none !important;
     }
 
+    /* Top Admin Tools Drawer on Mobile/Tablet */
     #top-admin-tools {
         display: flex !important;
         flex-direction: row !important;
-        flex-wrap: nowrap !important;
-        overflow-x: visible !important;
+        flex-wrap: wrap !important;
         gap: 6px !important;
-        flex-shrink: 0 !important;
+        width: 100% !important;
+        padding-top: 8px !important;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        margin-top: 6px !important;
     }
 
-    .glass-header-panel > div:first-child > div:last-child button,
     #top-admin-tools button {
-        height: 34px !important;
+        flex: 1 1 calc(50% - 6px) !important;
+        min-width: 120px !important;
+        height: 36px !important;
         padding-left: 10px !important;
         padding-right: 10px !important;
         font-size: 9px !important;
         border-radius: 12px !important;
         white-space: nowrap !important;
-        flex-shrink: 0 !important;
+        justify-content: center !important;
     }
 
     /* Admin Controls Toolbar Mobile layout */

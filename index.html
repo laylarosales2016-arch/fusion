@@ -427,8 +427,13 @@
             </div>
 
             <!-- Header Quick Stats & System Utilities -->
-            <div class="flex flex-wrap items-center justify-start lg:justify-end gap-2 w-full lg:w-auto no-scrollbar">
-                <div id="top-admin-tools" class="hidden flex flex-wrap items-center gap-2 no-scrollbar">
+            <div class="flex flex-wrap items-center justify-between lg:justify-end gap-2 w-full lg:w-auto no-scrollbar">
+                <button id="btn-toggle-mobile-tools" onclick="toggleMobileAdminTools()" class="lg:hidden h-9 px-3 bg-space-950 border border-cyan-500/30 text-cyan-400 rounded-xl font-bold text-[9px] uppercase tracking-wider inline-flex items-center gap-1.5 shadow-md shrink-0">
+                    <i class="fa-solid fa-sliders text-[10px]"></i>
+                    <span>Tools</span>
+                    <i id="tools-chevron" class="fa-solid fa-chevron-down text-[8px] transition-transform duration-200"></i>
+                </button>
+                <div id="top-admin-tools" class="hidden max-lg:hidden flex flex-wrap items-center gap-2 no-scrollbar max-lg:w-full max-lg:pt-2">
                     <button id="btn-mallid-renewal-alert" onclick="openMallIdRenewalWarningModal()" class="hidden h-11 px-4 inline-flex items-center justify-center bg-rose-500/20 border border-rose-500/30 text-rose-400 rounded-2xl font-bold text-[10px] uppercase tracking-widest hover:bg-rose-500/30 transition-all whitespace-nowrap shadow-inner">
                         <i class="fa-solid fa-triangle-exclamation mr-2 text-[8px]"></i>Mall ID Warnings (<span id="mallid-renewal-count">0</span>)
                     </button>
@@ -4014,6 +4019,14 @@
                 sorted.map(t => `<option value="${t.time_range}">${t.time_range}</option>`).join('');
         } catch (e) { console.error("Shift templates load error", e); }
     }
+
+    window.toggleMobileAdminTools = function() {
+        const tools = document.getElementById('top-admin-tools');
+        const chevron = document.getElementById('tools-chevron');
+        if (!tools) return;
+        tools.classList.toggle('max-lg:hidden');
+        if (chevron) chevron.classList.toggle('rotate-180');
+    };
 
     async function switchTab(tab) {
         if (portalRole === 'medal' && tab !== 'medals') return;
