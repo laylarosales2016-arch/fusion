@@ -59,7 +59,7 @@ async function openIRFormModalWithData(r) {
     const offense = r.rule_description || r.title || 'Tardiness: Late arrival';
     const existingExplanation = r.explanation || '';
 
-    const isAdminUser = (typeof isUserAdmin === 'function' && isUserAdmin()) || window.portalRole === 'admin' || window.portalRole === 'superadmin';
+    const isAdminUser = (typeof isUserAdmin === 'function' && isUserAdmin()) && window.portalRole !== 'personal';
     const printBtnHtml = isAdminUser ? `
         <button onclick="printOfficialIRForm('${r.id}')" class="bg-space-950 border border-cyan-500/30 text-cyan-300 hover:bg-cyan-500/10 font-bold text-xs px-3.5 py-2 rounded-xl transition-all flex items-center gap-2">
             <i class="fa-solid fa-print"></i>
