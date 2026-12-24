@@ -285,3 +285,13 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     .sched-week-label { min-width: 130px !important; font-size: 10px !important; }
     .sched-controls-container { flex-direction: column; gap: 12px !important; align-items: center !important; }
 }
+
+@media (max-width: 768px) {
+    #top-admin-tools > button:not(#btn-headcount-settings):not(#btn-mallid-renewal-alert) {
+        display: none !important;
+    }
+
+    #mobile-tools-wrapper {
+        display: inline-block !important;
+    }
+}

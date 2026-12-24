@@ -433,6 +433,32 @@
                         <i class="fa-solid fa-triangle-exclamation mr-2 text-[8px]"></i>Mall ID Warnings (<span id="mallid-renewal-count">0</span>)
                     </button>
                 </div>
+
+                <!-- Selection Tools Dropdown Menu (VISIBLE ON MOBILE ONLY) -->
+                <div id="mobile-tools-wrapper" class="hidden relative md:!hidden inline-block text-left">
+                    <button id="btn-tools-dropdown-toggle" onclick="toggleToolsMenu(event)" class="h-11 px-4 max-md:h-8 max-md:px-2.5 inline-flex items-center justify-center bg-space-950/90 border border-cyan-500/30 text-cyan-300 rounded-2xl max-md:rounded-xl font-bold text-[10px] max-md:text-[9px] uppercase tracking-widest max-md:tracking-wider hover:bg-cyan-500/20 transition-all whitespace-nowrap shrink-0 shadow-inner">
+                        <i class="fa-solid fa-sliders mr-2 max-md:mr-1.5 text-[8px]"></i>Tools <i id="tools-dropdown-chevron" class="fa-solid fa-chevron-down text-[8px] ml-1.5 transition-transform"></i>
+                    </button>
+                    <div id="tools-dropdown-menu" class="hidden absolute right-0 mt-2 w-48 rounded-2xl bg-space-950/95 border border-white/10 backdrop-blur-xl shadow-2xl p-1.5 z-[100] space-y-1 animate-in fade-in duration-150">
+                        <button onclick="openToolAction('logs')" class="w-full text-left px-3 py-2 rounded-xl text-[9.5px] font-extrabold uppercase tracking-wider text-slate-300 hover:text-white hover:bg-cyan-500/20 transition-all flex items-center gap-2">
+                            <i class="fa-solid fa-clock-rotate-left text-cyan-400 text-xs"></i> Activity Logs
+                        </button>
+                        <button onclick="openToolAction('backup')" class="w-full text-left px-3 py-2 rounded-xl text-[9.5px] font-extrabold uppercase tracking-wider text-emerald-400 hover:text-white hover:bg-emerald-500/20 transition-all flex items-center gap-2">
+                            <i class="fa-solid fa-download text-emerald-400 text-xs"></i> JSON Backup
+                        </button>
+                        <button onclick="openToolAction('restore')" class="w-full text-left px-3 py-2 rounded-xl text-[9.5px] font-extrabold uppercase tracking-wider text-amber-400 hover:text-white hover:bg-amber-500/20 transition-all flex items-center gap-2">
+                            <i class="fa-solid fa-upload text-amber-400 text-xs"></i> Restore JSON
+                        </button>
+                        <button onclick="openToolAction('requests')" class="w-full text-left px-3 py-2 rounded-xl text-[9.5px] font-extrabold uppercase tracking-wider text-indigo-300 hover:text-white hover:bg-indigo-500/20 transition-all flex items-center justify-between">
+                            <span class="flex items-center gap-2"><i class="fa-solid fa-inbox text-indigo-400 text-xs"></i> Requests</span>
+                            <span id="tools-pending-requests-badge" class="hidden bg-rose-500 text-white text-[8px] px-1.5 py-0.5 rounded-full font-black">0</span>
+                        </button>
+                        <button onclick="openToolAction('summary')" class="w-full text-left px-3 py-2 rounded-xl text-[9.5px] font-extrabold uppercase tracking-wider text-cyan-300 hover:text-white hover:bg-cyan-500/20 transition-all flex items-center gap-2">
+                            <i class="fa-solid fa-calendar-check text-cyan-400 text-xs"></i> Daily Summary
+                        </button>
+                    </div>
+                </div>
+
                 <button id="btn-back-vault" onclick="backToDashboard()" class="hidden h-11 px-4 inline-flex items-center justify-center bg-space-950/90 border border-white/10 text-slate-300 rounded-2xl font-bold text-[10px] uppercase tracking-widest hover:text-cyan-400 transition-all shadow-inner">
                     <i class="fa-solid fa-house mr-2 text-[8px]"></i>Back to Vault
                 </button>
@@ -4012,6 +4038,47 @@
         } catch (e) { console.error("Shift templates load error", e); }
     }
 
+    window.toggleToolsMenu = function(e) {
+        if (e) e.stopPropagation();
+        const menu = document.getElementById('tools-dropdown-menu');
+        const chevron = document.getElementById('tools-dropdown-chevron');
+        if (!menu) return;
+        const isHidden = menu.classList.contains('hidden');
+        menu.classList.toggle('hidden');
+        if (chevron) chevron.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+    };
+
+    window.openToolAction = function(action) {
+        const menu = document.getElementById('tools-dropdown-menu');
+        if (menu) menu.classList.add('hidden');
+        const chevron = document.getElementById('tools-dropdown-chevron');
+        if (chevron) chevron.style.transform = 'rotate(0deg)';
+
+        if (action === 'logs' && typeof window.openActivityLogsModal === 'function') {
+            window.openActivityLogsModal();
+        } else if (action === 'backup' && typeof window.exportCompleteJsonBackup === 'function') {
+            window.exportCompleteJsonBackup();
+        } else if (action === 'restore' && typeof window.triggerRestoreJsonBackup === 'function') {
+            window.triggerRestoreJsonBackup();
+        } else if (action === 'requests' && typeof window.openPendingRequestsModal === 'function') {
+            window.openPendingRequestsModal();
+        } else if (action === 'summary' && typeof window.openDailySummaryModal === 'function') {
+            window.openDailySummaryModal();
+        }
+    };
+
+    document.addEventListener('click', function(e) {
+        const menu = document.getElementById('tools-dropdown-menu');
+        const btn = document.getElementById('btn-tools-dropdown-toggle');
+        if (menu && !menu.classList.contains('hidden')) {
+            if (btn && btn.contains(e.target)) return;
+            if (menu.contains(e.target)) return;
+            menu.classList.add('hidden');
+            const chevron = document.getElementById('tools-dropdown-chevron');
+            if (chevron) chevron.style.transform = 'rotate(0deg)';
+        }
+    });
+
 
 
     async function switchTab(tab) {
@@ -4042,7 +4109,9 @@
 
         const isAdmin = portalRole === 'admin' || portalRole === 'superadmin';
         const topAdminTools = document.getElementById('top-admin-tools');
+        const mobileToolsWrapper = document.getElementById('mobile-tools-wrapper');
         if (topAdminTools) topAdminTools.classList.toggle('hidden', !isAdmin);
+        if (mobileToolsWrapper) mobileToolsWrapper.classList.toggle('hidden', !isAdmin);
 
         const hideHeaderTools = ['attendance', 'da', 'reports', 'attrition', 'chat', 'scheduler', 'medals'].includes(tab);
 
