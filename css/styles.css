@@ -303,69 +303,6 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     scrollbar-width: none !important;
 }
 
-@media (max-width: 768px) {
-    /* Container paddings on mobile */
-    body {
-        padding: 8px !important;
-    }
-
-    #portal-container,
-    #personal-vault-container,
-    #login-container {
-        width: 100% !important;
-        max-width: 100% !important;
-    }
-
-    /* Header Panel mobile refinements */
-    .glass-header-panel {
-        padding: 12px 14px !important;
-        border-radius: 20px !important;
-        gap: 10px !important;
-        margin-bottom: 12px !important;
-    }
-
-    /* Header Brand Row */
-    .glass-header-panel > div:first-child {
-        flex-direction: column !important;
-        align-items: flex-start !important;
-        justify-content: flex-start !important;
-        gap: 8px !important;
-    }
-
-    .glass-header-panel > div:first-child > div:first-child {
-        gap: 10px !important;
-        width: 100% !important;
-    }
-
-    .glass-header-panel h1 {
-        font-size: 16px !important;
-        line-height: 1.2 !important;
-    }
-
-    .glass-header-panel #sub-title {
-        font-size: 10px !important;
-        opacity: 0.8;
-    }
-
-    /* Top Admin Tools & Quick Utilities - Horizontal Scrollable Pill Bar on Mobile */
-    .glass-header-panel > div:first-child > div:last-child {
-        width: 100% !important;
-        display: flex !important;
-        flex-direction: row !important;
-        flex-wrap: nowrap !important;
-        overflow-x: auto !important;
-        -webkit-overflow-scrolling: touch;
-        padding-bottom: 4px !important;
-        gap: 6px !important;
-        justify-content: flex-start !important;
-        -ms-overflow-style: none !important;
-        scrollbar-width: none !important;
-    }
-
-    .glass-header-panel > div:first-child > div:last-child::-webkit-scrollbar {
-        display: none !important;
-    }
-
 /* Top Admin Tools - Desktop Compact & Wrap Support */
 #top-admin-tools {
     display: flex;
@@ -463,6 +400,20 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 
     #top-admin-tools::-webkit-scrollbar {
         display: none !important;
+    }
+
+    #top-admin-tools button {
+        height: 32px !important;
+        padding-left: 10px !important;
+        padding-right: 10px !important;
+        font-size: 9px !important;
+        font-weight: 800 !important;
+        border-radius: 12px !important;
+        white-space: nowrap !important;
+        flex-shrink: 0 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
     }
 
     /* Admin Controls Toolbar Mobile layout */
