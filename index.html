@@ -427,8 +427,8 @@
             </div>
 
             <!-- Header Quick Stats & System Utilities -->
-            <div class="flex flex-wrap items-center justify-start lg:justify-end gap-2 w-full lg:w-auto">
-                <div id="top-admin-tools" class="hidden flex flex-wrap items-center gap-2">
+            <div class="flex flex-wrap items-center justify-start lg:justify-end gap-2 w-full lg:w-auto no-scrollbar">
+                <div id="top-admin-tools" class="hidden flex flex-wrap items-center gap-2 no-scrollbar">
                     <button id="btn-mallid-renewal-alert" onclick="openMallIdRenewalWarningModal()" class="hidden h-11 px-4 inline-flex items-center justify-center bg-rose-500/20 border border-rose-500/30 text-rose-400 rounded-2xl font-bold text-[10px] uppercase tracking-widest hover:bg-rose-500/30 transition-all whitespace-nowrap shadow-inner">
                         <i class="fa-solid fa-triangle-exclamation mr-2 text-[8px]"></i>Mall ID Warnings (<span id="mallid-renewal-count">0</span>)
                     </button>
@@ -506,7 +506,7 @@
         </div>
     </div>
 
-    <div id="nav-controls" class="hidden flex flex-wrap items-center justify-center gap-1 md:gap-2 mb-6 bg-space-950/60 p-2 rounded-2xl border border-white/5 w-full shadow-2xl">
+    <div id="nav-controls" class="hidden flex flex-wrap items-center justify-center gap-1 md:gap-2 mb-6 bg-space-950/60 p-2 rounded-2xl border border-white/5 w-full shadow-2xl no-scrollbar">
         <button onclick="switchTab('attendance')" id="btn-attendance" class="flex-1 min-w-[80px] px-2 md:px-8 py-3 rounded-xl text-[8px] sm:text-[10px] md:text-[11px] font-black uppercase tracking-widest transition-all bg-cyan-500 text-space-950 shadow-md shadow-cyan-500/10">Attendance</button>
         <button onclick="switchTab('employees')" id="btn-employees" class="flex-1 min-w-[80px] px-2 md:px-8 py-3 rounded-xl text-[8px] sm:text-[10px] md:text-[11px] font-black uppercase tracking-widest transition-all text-space-400 hover:text-white">Masterlist</button>
         <button onclick="switchTab('da')" id="btn-da" class="flex-1 min-w-[80px] px-2 md:px-8 py-3 rounded-xl text-[8px] sm:text-[10px] md:text-[11px] font-black uppercase tracking-widest transition-all text-space-400 hover:text-white">DA Records</button>
@@ -4032,7 +4032,11 @@
         const datePicker = document.getElementById('date-picker'), daFilter = document.getElementById('da-filter-container'), excrewBtn = document.getElementById('btn-excrew-filter');
 
         [btnAtt, btnEmp, btnDa, btnReports, btnAttr, btnMedal, btnSystem, btnSched, btnChat].forEach(btn => { if (!btn) return; btn.className = "flex-1 min-w-[80px] px-2 md:px-8 py-3 rounded-xl text-[8px] sm:text-[10px] md:text-[11px] font-black uppercase tracking-widest transition-all text-space-400 hover:text-white"; });
-        const activeBtn = document.getElementById('btn-' + tab); if (activeBtn) activeBtn.className = "flex-1 min-w-[80px] px-2 md:px-8 py-3 rounded-xl text-[8px] sm:text-[10px] md:text-[11px] font-black uppercase tracking-widest transition-all bg-cyan-500 text-space-950 shadow-md shadow-cyan-500/10";
+        const activeBtn = document.getElementById('btn-' + tab);
+        if (activeBtn) {
+            activeBtn.className = "flex-1 min-w-[80px] px-2 md:px-8 py-3 rounded-xl text-[8px] sm:text-[10px] md:text-[11px] font-black uppercase tracking-widest transition-all bg-cyan-500 text-space-950 shadow-md shadow-cyan-500/10";
+            try { activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch(e) {}
+        }
 
         if (tab === 'attendance') { datePicker.classList.remove('hidden'); daFilter.classList.add('hidden'); }
         else if (tab === 'medals' || tab === 'scheduler' || tab === 'chat') { datePicker.classList.add('hidden'); daFilter.classList.add('hidden'); }
