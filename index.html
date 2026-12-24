@@ -944,8 +944,16 @@
                 </div>
                 <div><label class="info-label">Date Hired</label><input type="date" id="add-emp-hired" class="bg-space-950 border border-white/10 text-white rounded-xl px-4 py-3 text-xs w-full"></div>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
                 <div><label class="info-label">Birthday</label><input type="date" id="add-emp-bday" class="bg-space-950 border border-white/10 text-white rounded-xl px-4 py-3 text-xs w-full"></div>
+                <div><label class="info-label">Marital Status</label>
+                    <select id="add-emp-marital" class="bg-space-950 border border-white/10 text-white rounded-xl px-4 py-3 text-xs w-full font-semibold">
+                        <option value="Single" selected>Single</option>
+                        <option value="Married">Married</option>
+                        <option value="Widowed">Widowed</option>
+                        <option value="Separated">Separated</option>
+                    </select>
+                </div>
                 <div><label class="info-label">Phone Hotline</label><input type="text" id="add-emp-phone" placeholder="09123456789" class="bg-space-950 border border-white/10 text-white rounded-xl px-4 py-3 text-xs w-full font-mono"></div>
                 <div><label class="info-label">Email Address</label><input type="email" id="add-emp-email" placeholder="user@domain.com" class="bg-space-950 border border-white/10 text-white rounded-xl px-4 py-3 text-xs w-full"></div>
             </div>
@@ -953,30 +961,101 @@
                 <div><label class="info-label">Portal Password</label><input type="text" id="add-emp-pass" placeholder="Default: 1234" value="1234" class="bg-space-950 border border-white/10 text-cyan-400 font-mono rounded-xl px-4 py-3 text-xs w-full"></div>
                 <div><label class="info-label">Residential Hub / Address</label><input type="text" id="add-emp-loc" placeholder="City / Barangay" class="bg-space-950 border border-white/10 text-white rounded-xl px-4 py-3 text-xs w-full"></div>
             </div>
+            <!-- Government Registries -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-2 border-t border-white/5">
+                <div><label class="info-label">SSS Number</label><input type="text" id="add-emp-sss" placeholder="e.g. 0244849869" class="bg-space-950 border border-white/10 text-slate-200 font-mono rounded-xl px-4 py-3 text-xs w-full"></div>
+                <div><label class="info-label">TIN Number</label><input type="text" id="add-emp-tin" placeholder="e.g. 689466388" class="bg-space-950 border border-white/10 text-slate-200 font-mono rounded-xl px-4 py-3 text-xs w-full"></div>
+                <div><label class="info-label">PhilHealth Number</label><input type="text" id="add-emp-ph" placeholder="e.g. 07025952888" class="bg-space-950 border border-white/10 text-slate-200 font-mono rounded-xl px-4 py-3 text-xs w-full"></div>
+                <div><label class="info-label">Pag-IBIG Number</label><input type="text" id="add-emp-pagibig" placeholder="e.g. 121222923089" class="bg-space-950 border border-white/10 text-slate-200 font-mono rounded-xl px-4 py-3 text-xs w-full"></div>
+            </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-white/5">
                 <div><label class="info-label">Mall ID Number</label><input type="text" id="add-emp-mallid-no" placeholder="e.g. 58184" class="bg-space-950 border border-white/10 text-cyan-400 font-mono rounded-xl px-4 py-3 text-xs w-full"></div>
                 <div><label class="info-label">Mall ID Expiration</label><input type="date" id="add-emp-mallid-exp" class="bg-space-950 border border-white/10 text-white rounded-xl px-4 py-3 text-xs w-full"></div>
                 <div><label class="info-label">Mall ID Status</label><input type="text" id="add-emp-mallid-status" placeholder="Active / For Renewal" class="bg-space-950 border border-white/10 text-emerald-400 rounded-xl px-4 py-3 text-xs w-full"></div>
             </div>
-            <div class="p-4 rounded-xl bg-cyan-500/5 border border-cyan-500/10 space-y-3">
-                <div class="flex items-center gap-2">
-                    <input type="checkbox" id="add-emp-is-admin" class="w-4 h-4 accent-cyan-500">
-                    <label for="add-emp-is-admin" class="text-[10px] font-black text-cyan-400 uppercase tracking-widest">Grant Admin / Manager Rights</label>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div><label class="info-label">Permit Dashboard Username</label><input type="text" id="add-emp-portal-user" value="smtp_smckmall_058184" class="bg-space-950 border border-white/10 text-cyan-400 font-mono rounded-xl px-4 py-3 text-xs w-full"></div>
-                    <div><label class="info-label">Permit Dashboard Password</label><input type="text" id="add-emp-portal-pass" value="cJEjZn" class="bg-space-950 border border-white/10 text-cyan-400 font-mono rounded-xl px-4 py-3 text-xs w-full"></div>
-                </div>
-            </div>
             <div class="space-y-2 pt-2 border-t border-white/5">
                 <span class="info-label">Certified Positions / Stations</span>
-                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 p-3 bg-space-950/60 rounded-xl border border-white/5 max-h-36 overflow-y-auto">
-                    ${["Team Leader", "Manager", "Assistant Manager", "Cashier", "Dispatch", "SS", "DJ", "CIC", "Assembler", "Fryer", "Backup", "Noodle", "So", "Excrew", "Buzzer", "Senior Crew", "Coordinator", "Milksha", "Soda", "Halo-Halo"].map(st => `
-                        <label class="flex items-center gap-2 cursor-pointer">
-                            <input type="checkbox" class="add-cert-chk w-3.5 h-3.5 accent-emerald-500" value="${st}">
-                            <span class="text-[9px] font-bold text-slate-200 uppercase">${st}</span>
-                        </label>
-                    `).join('')}
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 p-3.5 bg-space-950/80 rounded-2xl border border-white/10 max-h-48 overflow-y-auto custom-scrollbar">
+                    <label class="flex items-center gap-2 cursor-pointer hover:text-cyan-300 transition-colors">
+                        <input type="checkbox" class="add-cert-chk w-3.5 h-3.5 accent-emerald-500 rounded" value="Cashier">
+                        <span class="text-[10px] font-bold text-slate-200 uppercase">Cashier</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer hover:text-cyan-300 transition-colors">
+                        <input type="checkbox" class="add-cert-chk w-3.5 h-3.5 accent-emerald-500 rounded" value="Dispatch">
+                        <span class="text-[10px] font-bold text-slate-200 uppercase">Dispatch</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer hover:text-cyan-300 transition-colors">
+                        <input type="checkbox" class="add-cert-chk w-3.5 h-3.5 accent-emerald-500 rounded" value="Dine In">
+                        <span class="text-[10px] font-bold text-slate-200 uppercase">Dine In</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer hover:text-cyan-300 transition-colors">
+                        <input type="checkbox" class="add-cert-chk w-3.5 h-3.5 accent-emerald-500 rounded" value="Fryer">
+                        <span class="text-[10px] font-bold text-slate-200 uppercase">Fryer</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer hover:text-cyan-300 transition-colors">
+                        <input type="checkbox" class="add-cert-chk w-3.5 h-3.5 accent-emerald-500 rounded" value="Noodle">
+                        <span class="text-[10px] font-bold text-slate-200 uppercase">Noodle</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer hover:text-cyan-300 transition-colors">
+                        <input type="checkbox" class="add-cert-chk w-3.5 h-3.5 accent-emerald-500 rounded" value="Assembler">
+                        <span class="text-[10px] font-bold text-slate-200 uppercase">Assembler</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer hover:text-cyan-300 transition-colors">
+                        <input type="checkbox" class="add-cert-chk w-3.5 h-3.5 accent-emerald-500 rounded" value="Backup">
+                        <span class="text-[10px] font-bold text-slate-200 uppercase">Backup</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer hover:text-cyan-300 transition-colors">
+                        <input type="checkbox" class="add-cert-chk w-3.5 h-3.5 accent-emerald-500 rounded" value="CIC">
+                        <span class="text-[10px] font-bold text-slate-200 uppercase">CIC</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer hover:text-cyan-300 transition-colors">
+                        <input type="checkbox" class="add-cert-chk w-3.5 h-3.5 accent-emerald-500 rounded" value="DJ">
+                        <span class="text-[10px] font-bold text-slate-200 uppercase">DJ</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer hover:text-cyan-300 transition-colors">
+                        <input type="checkbox" class="add-cert-chk w-3.5 h-3.5 accent-emerald-500 rounded" value="SS">
+                        <span class="text-[10px] font-bold text-slate-200 uppercase">SS</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer hover:text-cyan-300 transition-colors">
+                        <input type="checkbox" class="add-cert-chk w-3.5 h-3.5 accent-emerald-500 rounded" value="SO">
+                        <span class="text-[10px] font-bold text-slate-200 uppercase">SO</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer hover:text-cyan-300 transition-colors">
+                        <input type="checkbox" class="add-cert-chk w-3.5 h-3.5 accent-emerald-500 rounded" value="Milksha">
+                        <span class="text-[10px] font-bold text-slate-200 uppercase">Milksha</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer hover:text-cyan-300 transition-colors">
+                        <input type="checkbox" class="add-cert-chk w-3.5 h-3.5 accent-emerald-500 rounded" value="Soda">
+                        <span class="text-[10px] font-bold text-slate-200 uppercase">Soda</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer hover:text-cyan-300 transition-colors">
+                        <input type="checkbox" class="add-cert-chk w-3.5 h-3.5 accent-emerald-500 rounded" value="Halo-Halo">
+                        <span class="text-[10px] font-bold text-slate-200 uppercase">Halo-Halo</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer hover:text-cyan-300 transition-colors">
+                        <input type="checkbox" class="add-cert-chk w-3.5 h-3.5 accent-emerald-500 rounded" value="Buzzer">
+                        <span class="text-[10px] font-bold text-slate-200 uppercase">Buzzer</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer hover:text-cyan-300 transition-colors">
+                        <input type="checkbox" class="add-cert-chk w-3.5 h-3.5 accent-emerald-500 rounded" value="Team Leader">
+                        <span class="text-[10px] font-bold text-slate-200 uppercase">Team Leader</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer hover:text-cyan-300 transition-colors">
+                        <input type="checkbox" class="add-cert-chk w-3.5 h-3.5 accent-emerald-500 rounded" value="Senior Crew">
+                        <span class="text-[10px] font-bold text-slate-200 uppercase">Senior Crew</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer hover:text-cyan-300 transition-colors">
+                        <input type="checkbox" class="add-cert-chk w-3.5 h-3.5 accent-emerald-500 rounded" value="Coordinator">
+                        <span class="text-[10px] font-bold text-slate-200 uppercase">Coordinator</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer hover:text-cyan-300 transition-colors">
+                        <input type="checkbox" class="add-cert-chk w-3.5 h-3.5 accent-emerald-500 rounded" value="Assistant Manager">
+                        <span class="text-[10px] font-bold text-slate-200 uppercase">Assistant Manager</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer hover:text-cyan-300 transition-colors">
+                        <input type="checkbox" class="add-cert-chk w-3.5 h-3.5 accent-emerald-500 rounded" value="Manager">
+                        <span class="text-[10px] font-bold text-slate-200 uppercase">Manager</span>
+                    </label>
                 </div>
             </div>
         </div>
@@ -6318,9 +6397,14 @@
 
     // --- ADD PERSONNEL HANDLERS ---
     function openAddEmployeeModal() {
-        ['add-emp-no','add-emp-fn','add-emp-mn','add-emp-ln','add-emp-hired','add-emp-bday','add-emp-phone','add-emp-email','add-emp-loc'].forEach(id => document.getElementById(id).value = '');
+        ['add-emp-no','add-emp-fn','add-emp-mn','add-emp-ln','add-emp-hired','add-emp-bday','add-emp-phone','add-emp-email','add-emp-loc','add-emp-mallid-no','add-emp-mallid-exp','add-emp-mallid-status','add-emp-sss','add-emp-tin','add-emp-ph','add-emp-pagibig'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = '';
+        });
         document.getElementById('add-emp-pass').value = '1234';
         document.getElementById('add-emp-pos').value = 'Dine In';
+        document.getElementById('add-emp-marital').value = 'Single';
+        document.querySelectorAll('.add-cert-chk').forEach(c => c.checked = false);
         document.getElementById('add-employee-modal').classList.remove('hidden');
     }
     function closeAddEmployeeModal() { document.getElementById('add-employee-modal').classList.add('hidden'); }
@@ -6330,12 +6414,21 @@
         const mn = document.getElementById('add-emp-mn').value.trim();
         const ln = document.getElementById('add-emp-ln').value.trim();
         const pos = document.getElementById('add-emp-pos').value;
+        const marital = document.getElementById('add-emp-marital').value || 'Single';
         const hired = document.getElementById('add-emp-hired').value;
         const bday = document.getElementById('add-emp-bday').value;
         const phone = document.getElementById('add-emp-phone').value.trim();
         const email = document.getElementById('add-emp-email').value.trim();
         const pass = document.getElementById('add-emp-pass').value.trim() || '1234';
         const loc = document.getElementById('add-emp-loc').value.trim() || 'Chowking SM Clark';
+
+        const sss = document.getElementById('add-emp-sss').value.trim();
+        const tin = document.getElementById('add-emp-tin').value.trim();
+        const ph = document.getElementById('add-emp-ph').value.trim();
+        const pagibig = document.getElementById('add-emp-pagibig').value.trim();
+        const mallIdNo = document.getElementById('add-emp-mallid-no').value.trim();
+        const mallIdExp = document.getElementById('add-emp-mallid-exp').value;
+        const mallIdStatus = document.getElementById('add-emp-mallid-status').value.trim();
 
         if (!empNo || !fn || !ln) return alert("Employee Number, First Name and Last Name are required.");
 
@@ -6352,12 +6445,20 @@
                 middle_name: mn,
                 last_name: ln,
                 position: pos,
+                marital_status: marital,
                 date_hired: hired || null,
                 birthday: bday || null,
                 phone_number: phone || null,
                 email: email || null,
                 location: loc,
                 portal_password: pass,
+                sss: sss || null,
+                tin_number: tin || null,
+                phil_health: ph || null,
+                pagibig: pagibig || null,
+                mall_id_no: mallIdNo || null,
+                mall_id_expiration: mallIdExp || null,
+                mall_id_status: mallIdStatus || null,
                 is_certified: certList.length > 0,
                 certified_positions: certList,
                 is_resigned: false
