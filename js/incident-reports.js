@@ -387,7 +387,7 @@ async function executeIRPrint(reportId) {
     </body>
     </html>`;
 
-    const printWin = window.open('', '_blank');
+    let printWin = window.open('', '_blank');
     if (printWin) {
         printWin.document.write(html);
         printWin.document.close();
