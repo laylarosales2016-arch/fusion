@@ -237,8 +237,9 @@ function toggleCustomTlInput(val) {
 }
 
 async function executeIRPrint(reportId) {
-    const reports = window.cachedIncidentReports || window.currentPendingIRs || [];
-    let r = reports.find(item => item.id === reportId) || window.currentIRData;
+    const emps = window.allEmployeesList || window.employees || (typeof allEmployeesList !== 'undefined' ? allEmployeesList : []);
+    const reports = window.cachedIncidentReports || window.currentPendingIRs || window.userAllIRs || [];
+    let r = (window.currentIRData && String(window.currentIRData.id) === String(reportId)) ? window.currentIRData : (reports.find(item => String(item.id) === String(reportId)) || window.currentIRData);
     if (!r) return alert("Incident report data not available for printing.");
 
     const empNoClean = String(r.employee_id || r.employeeId || (currentVaultEmp ? currentVaultEmp.employee_no || currentVaultEmp.id : '')).trim();
@@ -263,7 +264,6 @@ async function executeIRPrint(reportId) {
     }
 
     let superiorPos = "Team Leader";
-    const emps = window.allEmployeesList || window.employees || (typeof allEmployeesList !== 'undefined' ? allEmployeesList : []);
     if (Array.isArray(emps)) {
         const foundEmp = emps.find(e => {
             const name = `${e.first_name || e.firstName || ''} ${e.last_name || e.lastName || ''}`.trim();
