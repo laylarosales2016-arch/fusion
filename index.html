@@ -3250,7 +3250,19 @@
         const incDate = r.incident_date || r.date || new Date().toISOString().split('T')[0];
 
         const rawTime = r.incident_time || '';
-        const incTime = (rawTime && !rawTime.toLowerCase().includes('min')) ? rawTime : await getEmployeeScheduledShiftTime(empNoClean, incDate);
+        let incTime = "08:00 AM - 05:00 PM";
+        if (rawTime && !rawTime.toLowerCase().includes('min')) {
+            incTime = rawTime;
+        } else {
+            const scheds = window.weeklySchedules || (typeof weeklySchedules !== 'undefined' ? weeklySchedules : []);
+            if (Array.isArray(scheds)) {
+                const s = scheds.find(item => String(item.employee_id || item.employeeId || '').trim() === empNoClean && item.date === incDate);
+                if (s) {
+                    const txt = s.schedule_text || s.scheduleText || s.tag || '';
+                    if (txt && !txt.toLowerCase().includes('min')) incTime = txt;
+                }
+            }
+        }
         const incPlace = 'Chowking SM Clark';
 
         const tlSelect = document.getElementById('ir-print-tl-select');
