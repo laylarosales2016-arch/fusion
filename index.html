@@ -280,7 +280,7 @@
             </button>
             <button onclick="logout()" class="bg-rose-500/10 border border-rose-500/20 text-rose-400 p-3 rounded-2xl font-black text-[8px] uppercase tracking-widest hover:bg-rose-500/20 transition-all flex flex-col items-center justify-center gap-1.5 h-16 w-full lg:w-28 shadow-lg shadow-rose-500/5">
                 <i class="fa-solid fa-power-off text-sm"></i>
-                <span class="text-center leading-tight">Terminate</span>
+                <span class="text-center leading-tight">Logout</span>
             </button>
         </div>
     </header>
@@ -427,25 +427,17 @@
             </div>
 
             <!-- Header Quick Stats & System Utilities -->
-            <div class="flex flex-wrap items-center justify-between lg:justify-end gap-2 w-full lg:w-auto no-scrollbar">
-                <button id="btn-toggle-mobile-tools" onclick="toggleMobileAdminTools()" class="lg:hidden h-9 px-3 bg-space-950 border border-cyan-500/30 text-cyan-400 rounded-xl font-bold text-[9px] uppercase tracking-wider inline-flex items-center gap-1.5 shadow-md shrink-0">
-                    <i class="fa-solid fa-sliders text-[10px]"></i>
-                    <span>Tools</span>
-                    <i id="tools-chevron" class="fa-solid fa-chevron-down text-[8px] transition-transform duration-200"></i>
-                </button>
-                <div id="top-admin-tools" class="hidden max-lg:hidden flex flex-wrap items-center gap-2 no-scrollbar max-lg:w-full max-lg:pt-2">
-                    <button id="btn-mallid-renewal-alert" onclick="openMallIdRenewalWarningModal()" class="hidden h-11 px-4 inline-flex items-center justify-center bg-rose-500/20 border border-rose-500/30 text-rose-400 rounded-2xl font-bold text-[10px] uppercase tracking-widest hover:bg-rose-500/30 transition-all whitespace-nowrap shadow-inner">
-                        <i class="fa-solid fa-triangle-exclamation mr-2 text-[8px]"></i>Mall ID Warnings (<span id="mallid-renewal-count">0</span>)
+            <div class="flex flex-wrap items-center justify-start lg:justify-end gap-1.5 w-full lg:w-auto max-md:flex-nowrap max-md:overflow-x-auto max-md:no-scrollbar">
+                <div id="top-admin-tools" class="hidden flex flex-wrap items-center gap-1.5 max-md:flex-nowrap max-md:overflow-x-auto max-md:no-scrollbar">
+                    <button id="btn-mallid-renewal-alert" onclick="openMallIdRenewalWarningModal()" class="hidden h-8 px-2.5 inline-flex items-center justify-center bg-rose-500/20 border border-rose-500/30 text-rose-400 rounded-xl font-extrabold text-[9px] uppercase tracking-wider hover:bg-rose-500/30 transition-all whitespace-nowrap shrink-0 shadow-inner">
+                        <i class="fa-solid fa-triangle-exclamation mr-1.5 text-[8px]"></i>Mall ID Warnings (<span id="mallid-renewal-count">0</span>)
                     </button>
                 </div>
-                <button id="btn-back-vault" onclick="backToDashboard()" class="hidden h-11 px-4 inline-flex items-center justify-center bg-space-950/90 border border-white/10 text-slate-300 rounded-2xl font-bold text-[10px] uppercase tracking-widest hover:text-cyan-400 transition-all shadow-inner">
-                    <i class="fa-solid fa-house mr-2 text-[8px]"></i>Back to Vault
+                <button id="btn-back-vault" onclick="backToDashboard()" class="hidden h-8 px-2.5 inline-flex items-center justify-center bg-space-950/90 border border-white/10 text-slate-300 rounded-xl font-extrabold text-[9px] uppercase tracking-wider hover:text-cyan-400 transition-all whitespace-nowrap shrink-0 shadow-inner">
+                    <i class="fa-solid fa-house mr-1.5 text-[8px]"></i>Back to Vault
                 </button>
-                <button id="btn-web-folder" onclick="toggleFileKiwiModal()" class="h-11 px-4 inline-flex items-center justify-center bg-space-950/90 border border-white/10 text-slate-300 rounded-2xl font-bold text-[10px] uppercase tracking-widest hover:text-cyan-400 transition-all shadow-inner">
-                    <i class="fa-solid fa-folder-open mr-2 text-[8px]"></i>Web Folder
-                </button>
-                <button onclick="logout()" class="h-11 px-4 inline-flex items-center justify-center bg-space-950/90 border border-white/10 text-slate-300 rounded-2xl font-bold text-[10px] uppercase tracking-widest hover:text-rose-400 transition-all shadow-inner">
-                    <i class="fa-solid fa-power-off mr-2 text-[8px]"></i>Exit System
+                <button onclick="logout()" class="h-8 px-2.5 inline-flex items-center justify-center bg-space-950/90 border border-white/10 text-slate-300 rounded-xl font-extrabold text-[9px] uppercase tracking-wider hover:text-rose-400 transition-all whitespace-nowrap shrink-0 shadow-inner">
+                    <i class="fa-solid fa-right-from-bracket mr-1.5 text-[8px]"></i>Logout
                 </button>
             </div>
         </div>

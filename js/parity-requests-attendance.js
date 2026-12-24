@@ -89,15 +89,15 @@
             const reqBtn = document.createElement('button');
             reqBtn.id = 'btn-pending-requests';
             reqBtn.onclick = window.openPendingRequestsModal;
-            reqBtn.className = "relative bg-indigo-500/20 border border-indigo-500/30 text-indigo-300 rounded-xl px-4 py-3 font-bold text-[10px] uppercase tracking-widest hover:bg-indigo-500/30 transition-all whitespace-nowrap shadow-inner";
-            reqBtn.innerHTML = `<i class="fa-solid fa-inbox mr-2 text-[8px]"></i>Requests <span id="pending-requests-badge" class="hidden ml-1 bg-rose-500 text-white text-[8px] px-1.5 py-0.5 rounded-full font-black">0</span>`;
+            reqBtn.className = "relative h-8 px-2.5 bg-indigo-500/20 border border-indigo-500/30 text-indigo-300 rounded-xl font-extrabold text-[9px] uppercase tracking-wider hover:bg-indigo-500/30 transition-all whitespace-nowrap inline-flex items-center shrink-0 shadow-inner";
+            reqBtn.innerHTML = `<i class="fa-solid fa-inbox mr-1.5 text-[8px]"></i>Requests <span id="pending-requests-badge" class="hidden ml-1 bg-rose-500 text-white text-[8px] px-1.5 py-0.5 rounded-full font-black">0</span>`;
             adminControls.appendChild(reqBtn);
 
             const sumBtn = document.createElement('button');
             sumBtn.id = 'btn-daily-summary-cal';
             sumBtn.onclick = window.openDailySummaryModal;
-            sumBtn.className = "bg-cyan-500/20 border border-cyan-500/30 text-cyan-300 rounded-xl px-4 py-3 font-bold text-[10px] uppercase tracking-widest hover:bg-cyan-500/30 transition-all whitespace-nowrap shadow-inner";
-            sumBtn.innerHTML = `<i class="fa-solid fa-calendar-check mr-2 text-[8px]"></i>Daily Summary`;
+            sumBtn.className = "h-8 px-2.5 bg-cyan-500/20 border border-cyan-500/30 text-cyan-300 rounded-xl font-extrabold text-[9px] uppercase tracking-wider hover:bg-cyan-500/30 transition-all whitespace-nowrap inline-flex items-center shrink-0 shadow-inner";
+            sumBtn.innerHTML = `<i class="fa-solid fa-calendar-check mr-1.5 text-[8px]"></i>Daily Summary`;
             adminControls.appendChild(sumBtn);
         }
 

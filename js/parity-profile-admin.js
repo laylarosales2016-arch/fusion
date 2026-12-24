@@ -58,11 +58,11 @@
             pill = document.createElement('button');
             pill.id = 'btn-headcount-settings';
             pill.onclick = window.openHeadcountModal;
-            pill.className = "bg-space-950/90 border border-cyan-500/30 text-cyan-300 rounded-xl px-4 py-3 font-bold text-[10px] uppercase tracking-widest hover:bg-cyan-500/20 transition-all whitespace-nowrap shadow-inner";
+            pill.className = "h-8 px-2.5 bg-space-950/90 border border-cyan-500/30 text-cyan-300 rounded-xl font-extrabold text-[9px] uppercase tracking-wider hover:bg-cyan-500/20 transition-all whitespace-nowrap inline-flex items-center shrink-0 shadow-inner";
             adminControls.insertBefore(pill, adminControls.firstChild);
         }
         const current = getComputedHeadcount();
-        pill.innerHTML = `<i class="fa-solid fa-users-gear mr-2 text-[9px]"></i>${current} / ${window.targetHeadcount} Headcount`;
+        pill.innerHTML = `<i class="fa-solid fa-users-gear mr-1.5 text-[8px]"></i>${current} / ${window.targetHeadcount} Headcount`;
         const isAdmin = window.portalRole === 'admin' || window.portalRole === 'superadmin';
         const hideTab = ['attendance', 'da', 'reports', 'attrition', 'chat', 'scheduler', 'medals'].includes(window.activeTab || '');
         pill.classList.toggle('hidden', !isAdmin || hideTab);

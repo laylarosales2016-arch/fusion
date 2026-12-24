@@ -753,22 +753,22 @@
             const logsBtn = document.createElement('button');
             logsBtn.id = 'btn-activity-logs';
             logsBtn.onclick = window.openActivityLogsModal;
-            logsBtn.className = "bg-space-950/90 border border-white/10 text-slate-300 rounded-xl px-4 py-3 font-bold text-[10px] uppercase tracking-widest hover:text-cyan-300 transition-all whitespace-nowrap shadow-inner";
-            logsBtn.innerHTML = `<i class="fa-solid fa-clock-rotate-left mr-2 text-[8px]"></i>Activity Logs`;
+            logsBtn.className = "h-8 px-2.5 bg-space-950/90 border border-white/10 text-slate-300 rounded-xl font-extrabold text-[9px] uppercase tracking-wider hover:text-cyan-300 transition-all whitespace-nowrap inline-flex items-center shrink-0 shadow-inner";
+            logsBtn.innerHTML = `<i class="fa-solid fa-clock-rotate-left mr-1.5 text-[8px]"></i>Activity Logs`;
             adminControls.appendChild(logsBtn);
 
             const bkBtn = document.createElement('button');
             bkBtn.id = 'btn-json-backup';
             bkBtn.onclick = window.exportCompleteJsonBackup;
-            bkBtn.className = "bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 rounded-xl px-4 py-3 font-bold text-[10px] uppercase tracking-widest hover:bg-emerald-500/30 transition-all whitespace-nowrap shadow-inner";
-            bkBtn.innerHTML = `<i class="fa-solid fa-download mr-2 text-[8px]"></i>JSON Backup`;
+            bkBtn.className = "h-8 px-2.5 bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 rounded-xl font-extrabold text-[9px] uppercase tracking-wider hover:bg-emerald-500/30 transition-all whitespace-nowrap inline-flex items-center shrink-0 shadow-inner";
+            bkBtn.innerHTML = `<i class="fa-solid fa-download mr-1.5 text-[8px]"></i>JSON Backup`;
             adminControls.appendChild(bkBtn);
 
             const rsBtn = document.createElement('button');
             rsBtn.id = 'btn-json-restore';
             rsBtn.onclick = window.triggerRestoreJsonBackup;
-            rsBtn.className = "bg-amber-500/20 border border-amber-500/30 text-amber-400 rounded-xl px-4 py-3 font-bold text-[10px] uppercase tracking-widest hover:bg-amber-500/30 transition-all whitespace-nowrap shadow-inner";
-            rsBtn.innerHTML = `<i class="fa-solid fa-upload mr-2 text-[8px]"></i>Restore JSON`;
+            rsBtn.className = "h-8 px-2.5 bg-amber-500/20 border border-amber-500/30 text-amber-400 rounded-xl font-extrabold text-[9px] uppercase tracking-wider hover:bg-amber-500/30 transition-all whitespace-nowrap inline-flex items-center shrink-0 shadow-inner";
+            rsBtn.innerHTML = `<i class="fa-solid fa-upload mr-1.5 text-[8px]"></i>Restore JSON`;
             adminControls.appendChild(rsBtn);
         }
 
