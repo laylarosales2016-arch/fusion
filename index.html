@@ -223,9 +223,13 @@
     <div id="v-pending-ir-banner"></div>
     <header class="flex flex-col md:flex-row items-center justify-between mb-8 gap-4">
         <div class="flex items-center space-x-4 shrink-0">
-            <div id="v-photo-container" class="w-16 h-16 bg-cyan-500/10 border-2 border-cyan-500/30 rounded-full flex items-center justify-center overflow-hidden shadow-[0_0_20px_rgba(34,211,238,0.2)] shrink-0">
-                <i id="v-photo-placeholder" class="fa-solid fa-user-shield text-cyan-400 text-2xl"></i>
-                <img id="v-photo" class="w-full h-full object-cover hidden" src="" alt="" onerror="this.classList.add('hidden'); document.getElementById('v-photo-placeholder').classList.remove('hidden')">
+            <div class="moba-frame-wrapper shrink-0">
+                <div id="v-moba-frame" class="moba-frame w-16 h-16">
+                    <div class="moba-photo-box flex items-center justify-center">
+                        <i id="v-photo-placeholder" class="fa-solid fa-user-shield text-cyan-400 text-2xl"></i>
+                        <img id="v-photo" class="w-full h-full object-cover hidden" src="" alt="" onerror="this.classList.add('hidden'); document.getElementById('v-photo-placeholder').classList.remove('hidden')">
+                    </div>
+                </div>
             </div>
             <div>
                 <h1 id="v-name" class="text-xl md:text-2xl font-black tracking-tight text-white whitespace-nowrap">---</h1>
@@ -2327,10 +2331,20 @@
         photoImg.onload = function() { photoImg.classList.remove('hidden'); photoPlaceholder.classList.add('hidden'); };
         photoImg.onerror = function() { photoImg.classList.add('hidden'); photoPlaceholder.classList.remove('hidden'); };
 
-        var displayPos = emp.position || emp.scheduler_position;
+        var displayPos = emp.position || emp.scheduler_position || 'Crew';
+        var frame = getMobaFrameStyles(displayPos);
+        var vMobaFrame = document.getElementById('v-moba-frame');
+        if (vMobaFrame) {
+            vMobaFrame.style.setProperty('--m1', frame.m1);
+            vMobaFrame.style.setProperty('--m2', frame.m2);
+            vMobaFrame.style.setProperty('--m3', frame.m3);
+            vMobaFrame.style.setProperty('--moba-glow', frame.glow);
+            vMobaFrame.style.setProperty('--moba-icon', frame.icon);
+        }
+
         document.getElementById('v-name').innerText = emp.first_name + " " + emp.last_name;
 
-        var idPosHtml = '<div class="flex items-center flex-wrap gap-2"><p id="v-id-pos" class="text-cyan-400 font-bold uppercase tracking-[0.15em] text-[10px] whitespace-nowrap">ID: ' + emp.employee_no + ' • ' + displayPos + '</p>';
+        var idPosHtml = '<div class="flex items-center flex-wrap gap-2"><span class="text-xs font-mono text-cyan-400 font-bold uppercase tracking-wider">ID: ' + emp.employee_no + '</span>' + getPositionBadgeHtml(displayPos);
 
         if (emp.date_hired && emp.position !== 'Excrew') {
             var hired = new Date(emp.date_hired);
@@ -4816,6 +4830,185 @@
         modal.classList.remove('hidden');
     }
 
+    function getPositionBadgeHtml(pos) {
+        const p = String(pos || 'Crew').trim();
+        const pLower = p.toLowerCase();
+
+        if (pLower.includes('excrew') || pLower.includes('resigned')) {
+            return `<span class="px-2.5 py-0.5 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-500/40 text-[9px] font-black uppercase tracking-wider inline-flex items-center gap-1 shadow-sm"><i class="fa-solid fa-user-xmark text-[8px]"></i> ${p}</span>`;
+        }
+        if (pLower.includes('team leader') || pLower.includes('tl') || pLower.includes('manager')) {
+            return `<span class="px-2.5 py-0.5 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[9px] font-black uppercase tracking-wider inline-flex items-center gap-1 shadow-sm"><i class="fa-solid fa-crown text-[8px]"></i> ${p}</span>`;
+        }
+        if (pLower.includes('coordinator') || pLower.includes('admin')) {
+            return `<span class="px-2.5 py-0.5 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 text-[9px] font-black uppercase tracking-wider inline-flex items-center gap-1 shadow-sm"><i class="fa-solid fa-shield-halved text-[8px]"></i> ${p}</span>`;
+        }
+        if (pLower.includes('cashier') || pLower.includes('so') || pLower.includes('ss')) {
+            return `<span class="px-2.5 py-0.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[9px] font-black uppercase tracking-wider inline-flex items-center gap-1 shadow-sm"><i class="fa-solid fa-gem text-[8px]"></i> ${p}</span>`;
+        }
+        if (pLower.includes('fryer') || pLower.includes('fryman') || pLower.includes('noodle') || pLower.includes('kitchen') || pLower.includes('assembler')) {
+            return `<span class="px-2.5 py-0.5 rounded-xl bg-orange-500/20 text-orange-300 border border-orange-500/40 text-[9px] font-black uppercase tracking-wider inline-flex items-center gap-1 shadow-sm"><i class="fa-solid fa-fire text-[8px]"></i> ${p}</span>`;
+        }
+        return `<span class="px-2.5 py-0.5 rounded-xl bg-purple-500/20 text-purple-300 border border-purple-500/40 text-[9px] font-black uppercase tracking-wider inline-flex items-center gap-1 shadow-sm"><i class="fa-solid fa-bolt text-[8px]"></i> ${p}</span>`;
+    }
+
+    function getMobaFrameStyles(pos) {
+        const p = String(pos || '').toLowerCase();
+        if (p.includes('excrew') || p.includes('resigned')) {
+            return { m1: '#f43f5e', m2: '#be123c', m3: '#881337', glow: 'rgba(244,63,94,0.6)', icon: '"⚔️"' };
+        }
+        if (p.includes('team leader') || p.includes('tl') || p.includes('manager')) {
+            return { m1: '#ffe066', m2: '#d4af37', m3: '#ffd700', glow: 'rgba(255,215,0,0.7)', icon: '"👑"' };
+        }
+        if (p.includes('coordinator') || p.includes('admin')) {
+            return { m1: '#38bdf8', m2: '#0284c7', m3: '#7dd3fc', glow: 'rgba(56,189,248,0.7)', icon: '"🛡️"' };
+        }
+        if (p.includes('cashier') || p.includes('so') || p.includes('ss')) {
+            return { m1: '#34d399', m2: '#059669', m3: '#6ee7b7', glow: 'rgba(52,211,153,0.7)', icon: '"💎"' };
+        }
+        if (p.includes('fryer') || p.includes('fryman') || p.includes('noodle') || p.includes('kitchen') || p.includes('assembler')) {
+            return { m1: '#fb923c', m2: '#ea580c', m3: '#fdba74', glow: 'rgba(251,146,60,0.7)', icon: '"🔥"' };
+        }
+        return { m1: '#c084fc', m2: '#9333ea', m3: '#e9d5ff', glow: 'rgba(192,132,252,0.7)', icon: '"⚡"' };
+    }
+
+    window.showGlobalProfileHoverCard = function(evt, empJsonB64) {
+        let card = document.getElementById('global-profile-hover-card');
+        if (!card) {
+            card = document.createElement('div');
+            card.id = 'global-profile-hover-card';
+            card.className = 'fixed z-[9999] w-96 hover-card p-5 rounded-3xl space-y-3.5 pointer-events-none transition-all duration-200 opacity-0 transform scale-95 shadow-2xl border-2 border-cyan-500/40 bg-space-950/95 backdrop-blur-2xl';
+            document.body.appendChild(card);
+        }
+
+        let emp = {};
+        try {
+            emp = JSON.parse(decodeURIComponent(escape(atob(empJsonB64))));
+        } catch(e) { return; }
+
+        const getPic = window.getProfilePic || (id => `https://ui-avatars.com/api/?name=${emp.first_name}+${emp.last_name}`);
+        const fmtDate = window.formatDate || (d => d || '--');
+        const calcAge = window.calculateAge || (() => null);
+
+        const phoneVal = (emp.phone_number && emp.phone_number.trim()) ||
+                         (emp.phoneNumber && emp.phoneNumber.trim()) ||
+                         (emp.contact_number && emp.contact_number.trim()) ||
+                         (emp.contact_no && emp.contact_no.trim()) ||
+                         (emp.phone && emp.phone.trim()) ||
+                         (emp.cellphone && emp.cellphone.trim()) ||
+                         (emp.mobile_number && emp.mobile_number.trim()) || '--';
+
+        let tenure = "---";
+        if (emp.date_hired) {
+            const hired = new Date(emp.date_hired);
+            const endDate = emp.is_resigned && emp.resignation_date ? new Date(emp.resignation_date) : new Date();
+            const diff = endDate - hired;
+            const y = Math.floor(diff / 86400000 / 365), m = Math.floor((diff / 86400000 % 365) / 30);
+            tenure = `${y > 0 ? y + 'y ' : ''}${m}m`;
+        }
+
+        const ageVal = calcAge(emp.birthday);
+        const ageText = ageVal !== null ? `${ageVal} yrs` : '--';
+        const displayPos = emp.position || emp.scheduler_position || 'Crew';
+        const frame = getMobaFrameStyles(displayPos);
+
+        let badgeHtml = '';
+        if (emp.date_hired && emp.position !== 'Excrew') {
+            const hired = new Date(emp.date_hired);
+            const sixMonthsAgo = new Date(); sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
+            if (hired <= sixMonthsAgo) {
+                badgeHtml = `<div class="regular-badge scale-90 origin-left"><span class="gold-glitter text-xs font-black whitespace-nowrap">REGULAR</span></div>`;
+            } else {
+                badgeHtml = `<div class="probationary-badge scale-90 origin-left"><span class="silver-glitter text-xs font-black whitespace-nowrap">PROBATIONARY</span></div>`;
+            }
+        }
+
+        card.innerHTML = `
+            <div class="flex items-center gap-3.5 border-b border-white/10 pb-3">
+                <div class="moba-frame-wrapper shrink-0">
+                    <div class="moba-frame w-14 h-14" style="--m1:${frame.m1}; --m2:${frame.m2}; --m3:${frame.m3}; --moba-glow:${frame.glow}; --moba-icon:${frame.icon};">
+                        <div class="moba-photo-box">
+                            <img src="${getPic(emp.employee_no)}" class="w-full h-full object-cover" onerror="this.src='https://ui-avatars.com/api/?name=${emp.first_name}+${emp.last_name}&background=0b0f19&color=22d3ee'">
+                        </div>
+                    </div>
+                </div>
+                <div class="space-y-1 min-w-0">
+                    <h4 class="text-base font-black text-white truncate tracking-tight">${emp.first_name || ''} ${emp.last_name || ''}</h4>
+                    <div class="pt-0.5">${getPositionBadgeHtml(displayPos)}</div>
+                    <div class="flex items-center gap-2 pt-0.5">
+                        ${badgeHtml}
+                        <span class="text-xs font-mono text-slate-300">ID: <strong class="text-white font-bold">${emp.employee_no}</strong></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+                <div class="bg-black/50 p-2.5 rounded-2xl border border-white/10 space-y-0.5">
+                    <span class="text-slate-400 block text-[9px] uppercase font-extrabold tracking-wider">Phone Hotline</span>
+                    <span class="text-emerald-400 font-mono font-bold text-xs"><i class="fa-solid fa-phone text-[9px] mr-1"></i>${phoneVal}</span>
+                </div>
+                <div class="bg-black/50 p-2.5 rounded-xl border border-white/10 space-y-0.5">
+                    <span class="text-slate-400 block text-[9px] uppercase font-extrabold tracking-wider">Marital Status</span>
+                    <span class="text-slate-100 font-bold text-xs">${emp.marital_status || 'Single'}</span>
+                </div>
+                <div class="bg-black/50 p-2.5 rounded-xl border border-white/10 space-y-0.5">
+                    <span class="text-slate-400 block text-[9px] uppercase font-extrabold tracking-wider">Date Hired & Tenure</span>
+                    <span class="text-slate-100 font-bold text-xs block">${fmtDate(emp.date_hired) || '--'}</span>
+                    <span class="text-emerald-400 font-black text-xs">${tenure}</span>
+                </div>
+                <div class="bg-black/50 p-2.5 rounded-xl border border-white/10 space-y-0.5">
+                    <span class="text-slate-400 block text-[9px] uppercase font-extrabold tracking-wider">Birthday & Age</span>
+                    <span class="text-cyan-300 font-bold text-xs block">${fmtDate(emp.birthday) || '--'}</span>
+                    <span class="text-cyan-400 font-black text-xs">${ageText}</span>
+                </div>
+            </div>
+
+            <div class="bg-space-950/90 p-3 rounded-2xl border border-white/10 space-y-1.5 font-mono text-xs shadow-inner">
+                <div class="flex justify-between"><span class="text-[9px] text-slate-400 font-sans font-extrabold uppercase">SSS Number:</span><span class="text-slate-100 font-bold">${emp.sss || '--'}</span></div>
+                <div class="flex justify-between"><span class="text-[9px] text-slate-400 font-sans font-extrabold uppercase">TIN Number:</span><span class="text-slate-100 font-bold">${emp.tin_number || '--'}</span></div>
+                <div class="flex justify-between"><span class="text-[9px] text-slate-400 font-sans font-extrabold uppercase">PhilHealth:</span><span class="text-slate-100 font-bold">${emp.phil_health || '--'}</span></div>
+                <div class="flex justify-between"><span class="text-[9px] text-slate-400 font-sans font-extrabold uppercase">Pag-IBIG:</span><span class="text-slate-100 font-bold">${emp.pagibig || '--'}</span></div>
+                <div class="flex justify-between pt-1 border-t border-white/10"><span class="text-[9px] text-cyan-400 font-sans font-extrabold uppercase">MALL ID NO:</span><span class="text-cyan-400 font-black">${emp.mall_id_no || '--'}</span></div>
+            </div>
+
+            <div class="pt-2 border-t border-white/10 text-xs">
+                <span class="text-rose-400 font-black uppercase text-[9px] tracking-wider block mb-0.5">Emergency Contact:</span>
+                <p class="text-white font-bold">${emp.emergency_contact_name || '--'}</p>
+                <p class="text-cyan-400 font-mono font-bold text-xs mt-0.5"><i class="fa-solid fa-phone text-[9px] mr-1"></i>${emp.emergency_contact_phone || '--'}</p>
+            </div>
+        `;
+
+        const target = evt.currentTarget;
+        const rect = target.getBoundingClientRect();
+        const cardWidth = 384; // w-96 = 384px
+        const cardHeight = card.offsetHeight || 440;
+
+        let left = rect.right + 14;
+        if (left + cardWidth > window.innerWidth - 14) {
+            left = rect.left - cardWidth - 14;
+        }
+        if (left < 14) left = 14;
+
+        let top = rect.top;
+        if (top + cardHeight > window.innerHeight - 14) {
+            top = window.innerHeight - cardHeight - 14;
+        }
+        if (top < 14) top = 14;
+
+        card.style.left = `${left}px`;
+        card.style.top = `${top}px`;
+        card.classList.remove('opacity-0', 'scale-95');
+        card.classList.add('opacity-100', 'scale-100');
+    };
+
+    window.hideGlobalProfileHoverCard = function() {
+        const card = document.getElementById('global-profile-hover-card');
+        if (card) {
+            card.classList.remove('opacity-100', 'scale-100');
+            card.classList.add('opacity-0', 'scale-95');
+        }
+    };
+
     function renderCrewProfiles(container, dataToRender) {
         if (dataToRender.length === 0) {
             container.innerHTML = `<div class="p-24 text-center glass-card rounded-3xl border border-white/5"><i class="fa-solid fa-users-slash text-4xl text-space-400 mb-4 block"></i><p class="text-space-400 font-bold text-xs uppercase tracking-widest">No operational personnel mapped in registry.</p></div>`;
@@ -4967,12 +5160,23 @@
                              (emp.cellphone && emp.cellphone.trim()) ||
                              (emp.mobile_number && emp.mobile_number.trim()) || '--';
 
+            const empB64 = btoa(unescape(encodeURIComponent(JSON.stringify(emp))));
+
+            const frame = getMobaFrameStyles(displayPos);
+
             html += `
             <tr class="hover:bg-cyan-500/[0.04] transition-all group">
                 <td class="px-4 py-3">
-                    <div class="flex items-start gap-2.5">
-                        <div class="w-9 h-9 rounded-lg bg-space-950 border border-cyan-500/20 overflow-hidden shrink-0 group-hover:border-cyan-400 transition-colors shadow-sm mt-0.5">
-                            <img src="${getProfilePic(emp.employee_no)}" class="w-full h-full object-cover" onerror="this.src='https://ui-avatars.com/api/?name=${emp.first_name}+${emp.last_name}&background=0b0f19&color=22d3ee'">
+                    <div class="flex items-center gap-3">
+                        <div class="moba-frame-wrapper shrink-0"
+                             onmouseenter="showGlobalProfileHoverCard(event, '${empB64}')"
+                             onmouseleave="hideGlobalProfileHoverCard()"
+                             ondblclick="openPersonalProfile('${emp.employee_no}')">
+                            <div class="moba-frame w-11 h-11 cursor-pointer" style="--m1:${frame.m1}; --m2:${frame.m2}; --m3:${frame.m3}; --moba-glow:${frame.glow}; --moba-icon:${frame.icon};">
+                                <div class="moba-photo-box">
+                                    <img src="${getProfilePic(emp.employee_no)}" class="w-full h-full object-cover" onerror="this.src='https://ui-avatars.com/api/?name=${emp.first_name}+${emp.last_name}&background=0b0f19&color=22d3ee'">
+                                </div>
+                            </div>
                         </div>
                         <div>
                             <div class="flex items-center gap-1">
@@ -4980,7 +5184,7 @@
                                 ${msgIcon}
                             </div>
                             <div class="flex items-center gap-1.5 mt-0.5">
-                                <span class="glass-badge badge-cyan !text-[7px] !py-0.2 !px-1.5 font-bold uppercase">${displayPos}</span>
+                                ${getPositionBadgeHtml(displayPos)}
                                 ${badgeHtml}
                             </div>
                             <p class="text-[8px] text-cyan-400 font-bold uppercase tracking-wider mt-0.5">ID: ${emp.employee_no} • <span class="text-slate-300 font-medium">${emp.marital_status || 'Single'}</span> • <span class="text-emerald-400 font-mono font-bold"><i class="fa-solid fa-phone text-[7px] mr-0.5"></i>${phoneVal}</span></p>
