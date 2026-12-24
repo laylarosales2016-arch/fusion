@@ -4075,6 +4075,8 @@
         const editDayNoteBtn = document.getElementById('btn-edit-day-note');
 
         if (addEmpBtn) addEmpBtn.classList.toggle('hidden', !isAdmin || tab !== 'employees');
+        const fabAddEmp = document.getElementById('fab-add-employee');
+        if (fabAddEmp) fabAddEmp.classList.toggle('hidden', !isAdmin || tab !== 'employees');
         if (addDaBtn) addDaBtn.classList.toggle('hidden', !isAdmin || tab !== 'da');
         if (addAttrBtn) addAttrBtn.classList.toggle('hidden', !isAdmin || tab !== 'attrition');
         if (exportMasterlistBtn) exportMasterlistBtn.classList.toggle('hidden', !isAdmin || tab !== 'employees');
@@ -8514,6 +8516,15 @@
         }
     }
 </script>
+
+<!-- Floating Add Personnel FAB Button (Admin Only - Masterlist View) -->
+<button id="fab-add-employee" onclick="openAddEmployeeModal()" class="hidden fixed bottom-6 right-6 z-40 w-14 h-14 rounded-full bg-gradient-to-r from-cyan-500 to-sky-400 text-space-950 font-black text-2xl flex items-center justify-center shadow-2xl shadow-cyan-500/40 hover:scale-110 hover:-translate-y-1.5 active:scale-95 transition-all duration-300 group border-2 border-white/20 cursor-pointer" title="Add New Personnel">
+    <i class="fa-solid fa-plus group-hover:rotate-90 transition-transform duration-300"></i>
+    <span class="absolute right-16 bg-space-950/95 text-cyan-300 border border-cyan-500/40 text-[10px] font-extrabold uppercase tracking-widest px-3 py-1.5 rounded-xl whitespace-nowrap shadow-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
+        + Add New Personnel
+    </span>
+</button>
+
 </body>
 </html>
 
