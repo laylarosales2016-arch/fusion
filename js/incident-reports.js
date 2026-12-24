@@ -67,18 +67,18 @@ async function openIRFormModalWithData(r) {
         </button>` : '';
 
     modal.innerHTML = `
-    <div class="glass-card w-full max-w-2xl p-4 sm:p-5 rounded-3xl border border-white/10 shadow-2xl relative space-y-3 my-auto max-h-[92vh] overflow-y-auto">
+    <div class="glass-card w-full max-w-xl p-3.5 sm:p-4 rounded-3xl border border-white/10 shadow-2xl relative space-y-2.5 my-auto max-h-[96vh] overflow-hidden">
         <button onclick="document.getElementById('ir-form-modal').remove()" class="absolute top-3 right-4 text-space-400 hover:text-white transition-colors text-lg"><i class="fa-solid fa-xmark"></i></button>
 
         <!-- Official Header -->
-        <div class="text-center border-b border-white/10 pb-2.5">
-            <h2 class="text-sm font-black text-cyan-400 uppercase tracking-wider">FUSION</h2>
-            <p class="text-[9px] font-bold text-slate-300 uppercase tracking-widest">Integrated Service Cooperative</p>
-            <h3 class="text-[11px] font-black text-white uppercase tracking-widest mt-1 bg-space-950 py-1 rounded-xl border border-white/5">MEMBER'S REPORT / INCIDENT REPORT (IR)</h3>
+        <div class="text-center border-b border-white/10 pb-1.5">
+            <h2 class="text-xs font-black text-cyan-400 uppercase tracking-wider">FUSION</h2>
+            <p class="text-[8px] font-bold text-slate-300 uppercase tracking-widest">Integrated Service Cooperative</p>
+            <h3 class="text-[10px] font-black text-white uppercase tracking-widest mt-0.5 bg-space-950 py-0.5 rounded-xl border border-white/5">MEMBER'S REPORT / INCIDENT REPORT (IR)</h3>
         </div>
 
         <!-- Info Grid -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs bg-space-950/60 p-3 rounded-2xl border border-white/5 font-medium">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px] bg-space-950/60 p-2.5 rounded-2xl border border-white/5 font-medium">
             <div><span class="text-cyan-400 font-bold">MEMBER EMPLOYEE:</span> <span class="text-white font-bold">${empName}</span></div>
             <div><span class="text-cyan-400 font-bold">STORE/UNIT:</span> <span class="text-white font-bold">${storeName}</span></div>
             <div><span class="text-cyan-400 font-bold">POSITION:</span> <span class="text-white font-bold">${empPos}</span></div>
@@ -86,33 +86,33 @@ async function openIRFormModalWithData(r) {
         </div>
 
         <!-- Instruction -->
-        <div class="bg-amber-500/10 border border-amber-500/20 p-2.5 rounded-2xl text-[10px] text-amber-200 font-medium">
+        <div class="bg-amber-500/10 border border-amber-500/20 p-2 rounded-2xl text-[9px] sm:text-[10px] text-amber-200 font-medium">
             <strong class="text-amber-400 block mb-0.5">TO THE SERVICE PROVIDER:</strong>
             In aid of Investigation, please explain your participation and/or what you know about the incident.
         </div>
 
         <!-- Details of Incident -->
-        <div class="bg-space-950/60 p-3 rounded-2xl border border-white/5 space-y-1.5 text-xs">
-            <p class="text-[10px] font-black text-cyan-400 uppercase tracking-widest">DETAILS OF INCIDENT / SITUATION:</p>
-            <div class="grid grid-cols-2 gap-2 text-[11px] text-slate-300">
+        <div class="bg-space-950/60 p-2.5 rounded-2xl border border-white/5 space-y-1 text-xs">
+            <p class="text-[9px] font-black text-cyan-400 uppercase tracking-widest">DETAILS OF INCIDENT / SITUATION:</p>
+            <div class="grid grid-cols-2 gap-1.5 text-[10px] sm:text-[11px] text-slate-300">
                 <div>📅 <strong>Date:</strong> ${incDate}</div>
                 <div>⏰ <strong>Scheduled Shift Time:</strong> ${incTime}</div>
                 <div>📍 <strong>Place:</strong> ${incPlace}</div>
             </div>
-            <div class="pt-1.5 border-t border-white/5 text-[11px] text-rose-300 font-bold">
+            <div class="pt-1 border-t border-white/5 text-[10px] sm:text-[11px] text-rose-300 font-bold">
                 ⚠️ <strong>Offense / Rule:</strong> ${offense}
             </div>
-            ${r.details ? `<p class="text-[10px] text-slate-400 italic mt-0.5">"${r.details}"</p>` : ''}
+            ${r.details ? `<p class="text-[9px] text-slate-400 italic mt-0.5">"${r.details}"</p>` : ''}
         </div>
 
         <!-- Explanation Input -->
-        <div class="space-y-1.5">
-            <label class="text-[10px] font-black text-amber-400 uppercase tracking-widest block"><i class="fa-solid fa-pen-to-square mr-1"></i> WHAT HAPPENED? / Employee Statement & Explanation:</label>
-            <textarea id="ir-modal-explanation-input" placeholder="Please type your full statement and explanation regarding the incident here..." class="w-full bg-space-950 border border-amber-500/30 text-white rounded-2xl p-3 text-xs font-medium focus:ring-2 focus:ring-amber-500 outline-none h-28 sm:h-32 leading-relaxed">${existingExplanation}</textarea>
+        <div class="space-y-1">
+            <label class="text-[9px] font-black text-amber-400 uppercase tracking-widest block"><i class="fa-solid fa-pen-to-square mr-1"></i> WHAT HAPPENED? / Employee Statement & Explanation:</label>
+            <textarea id="ir-modal-explanation-input" placeholder="Please type your full statement and explanation regarding the incident here..." class="w-full bg-space-950 border border-amber-500/30 text-white rounded-2xl p-2.5 text-xs font-medium focus:ring-2 focus:ring-amber-500 outline-none h-20 sm:h-24 leading-snug resize-none">${existingExplanation}</textarea>
         </div>
 
         <!-- Actions -->
-        <div class="pt-2.5 border-t border-white/10 flex flex-wrap items-center ${isAdminUser ? 'justify-between' : 'justify-end'} gap-2">
+        <div class="pt-2 border-t border-white/10 flex flex-wrap items-center ${isAdminUser ? 'justify-between' : 'justify-end'} gap-2">
             ${printBtnHtml}
             <button onclick="submitIRExplanations('${r.id}')" id="btn-submit-ir-exp" class="bg-cyan-500 hover:bg-cyan-400 text-space-950 font-black text-xs uppercase tracking-wider px-5 py-2 rounded-xl transition-all shadow-lg active:scale-95">
                 Submit Explanation
