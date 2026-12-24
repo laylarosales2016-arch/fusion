@@ -173,7 +173,7 @@
         }
     </script>
 
-    <link rel="stylesheet" href="css/styles.css?v=mobile_fit_v3">
+    <link rel="stylesheet" href="css/styles.css">
     <script src="js/config.js"></script>
     <script src="js/utils.js"></script>
     <script src="js/cod-rulebook.js"></script>
@@ -427,17 +427,17 @@
             </div>
 
             <!-- Header Quick Stats & System Utilities -->
-            <div class="flex flex-wrap items-center justify-start lg:justify-end gap-1.5 w-full lg:w-auto max-md:flex-nowrap max-md:overflow-x-auto max-md:no-scrollbar">
-                <div id="top-admin-tools" class="hidden flex flex-wrap items-center gap-1.5 max-md:flex-nowrap max-md:overflow-x-auto max-md:no-scrollbar">
-                    <button id="btn-mallid-renewal-alert" onclick="openMallIdRenewalWarningModal()" class="hidden h-8 px-2.5 inline-flex items-center justify-center bg-rose-500/20 border border-rose-500/30 text-rose-400 rounded-xl font-extrabold text-[9px] uppercase tracking-wider hover:bg-rose-500/30 transition-all whitespace-nowrap shrink-0 shadow-inner">
-                        <i class="fa-solid fa-triangle-exclamation mr-1.5 text-[8px]"></i>Mall ID Warnings (<span id="mallid-renewal-count">0</span>)
+            <div class="flex flex-wrap items-center justify-start lg:justify-end gap-2 w-full lg:w-auto">
+                <div id="top-admin-tools" class="hidden flex flex-wrap items-center gap-2">
+                    <button id="btn-mallid-renewal-alert" onclick="openMallIdRenewalWarningModal()" class="hidden h-11 px-4 inline-flex items-center justify-center bg-rose-500/20 border border-rose-500/30 text-rose-400 rounded-2xl font-bold text-[10px] uppercase tracking-widest hover:bg-rose-500/30 transition-all whitespace-nowrap shadow-inner">
+                        <i class="fa-solid fa-triangle-exclamation mr-2 text-[8px]"></i>Mall ID Warnings (<span id="mallid-renewal-count">0</span>)
                     </button>
                 </div>
-                <button id="btn-back-vault" onclick="backToDashboard()" class="hidden h-8 px-2.5 inline-flex items-center justify-center bg-space-950/90 border border-white/10 text-slate-300 rounded-xl font-extrabold text-[9px] uppercase tracking-wider hover:text-cyan-400 transition-all whitespace-nowrap shrink-0 shadow-inner">
-                    <i class="fa-solid fa-house mr-1.5 text-[8px]"></i>Back to Vault
+                <button id="btn-back-vault" onclick="backToDashboard()" class="hidden h-11 px-4 inline-flex items-center justify-center bg-space-950/90 border border-white/10 text-slate-300 rounded-2xl font-bold text-[10px] uppercase tracking-widest hover:text-cyan-400 transition-all shadow-inner">
+                    <i class="fa-solid fa-house mr-2 text-[8px]"></i>Back to Vault
                 </button>
-                <button onclick="logout()" class="h-8 px-2.5 inline-flex items-center justify-center bg-space-950/90 border border-white/10 text-slate-300 rounded-xl font-extrabold text-[9px] uppercase tracking-wider hover:text-rose-400 transition-all whitespace-nowrap shrink-0 shadow-inner">
-                    <i class="fa-solid fa-right-from-bracket mr-1.5 text-[8px]"></i>Logout
+                <button onclick="logout()" class="h-11 px-4 inline-flex items-center justify-center bg-space-950/90 border border-white/10 text-slate-300 rounded-2xl font-bold text-[10px] uppercase tracking-widest hover:text-rose-400 transition-all shadow-inner">
+                    <i class="fa-solid fa-right-from-bracket mr-2 text-[8px]"></i>Logout
                 </button>
             </div>
         </div>
@@ -503,16 +503,16 @@
         </div>
     </div>
 
-    <div id="nav-controls" class="hidden grid grid-cols-4 md:flex md:flex-wrap items-center justify-center gap-1 md:gap-2 mb-6 bg-space-950/60 p-1.5 md:p-2 rounded-2xl border border-white/5 w-full shadow-2xl">
-        <button onclick="switchTab('attendance')" id="btn-attendance" class="w-full text-center px-1 md:px-6 py-2 md:py-3 rounded-xl text-[8.5px] sm:text-[10px] md:text-[11px] font-black uppercase tracking-wider md:tracking-widest transition-all bg-cyan-500 text-space-950 shadow-md shadow-cyan-500/10">Attendance</button>
-        <button onclick="switchTab('employees')" id="btn-employees" class="w-full text-center px-1 md:px-6 py-2 md:py-3 rounded-xl text-[8.5px] sm:text-[10px] md:text-[11px] font-black uppercase tracking-wider md:tracking-widest transition-all text-space-400 hover:text-white">Masterlist</button>
-        <button onclick="switchTab('da')" id="btn-da" class="w-full text-center px-1 md:px-6 py-2 md:py-3 rounded-xl text-[8.5px] sm:text-[10px] md:text-[11px] font-black uppercase tracking-wider md:tracking-widest transition-all text-space-400 hover:text-white">DA Records</button>
-        <button onclick="switchTab('reports')" id="btn-reports" class="w-full text-center px-1 md:px-6 py-2 md:py-3 rounded-xl text-[8.5px] sm:text-[10px] md:text-[11px] font-black uppercase tracking-wider md:tracking-widest transition-all text-space-400 hover:text-white"><i class="fa-solid fa-file-shield mr-1 hidden sm:inline-block"></i>Incident</button>
-        <button onclick="switchTab('attrition')" id="btn-attrition" class="w-full text-center px-1 md:px-6 py-2 md:py-3 rounded-xl text-[8.5px] sm:text-[10px] md:text-[11px] font-black uppercase tracking-wider md:tracking-widest transition-all text-space-400 hover:text-white">Attrition</button>
-        <button onclick="switchTab('chat')" id="btn-chat" class="w-full text-center px-1 md:px-6 py-2 md:py-3 rounded-xl text-[8.5px] sm:text-[10px] md:text-[11px] font-black uppercase tracking-wider md:tracking-widest transition-all text-space-400 hover:text-white"><i class="fa-solid fa-comments mr-1 hidden sm:inline-block"></i>Chatbox</button>
-        <button onclick="switchTab('scheduler')" id="btn-scheduler" class="w-full text-center px-1 md:px-6 py-2 md:py-3 rounded-xl text-[8.5px] sm:text-[10px] md:text-[11px] font-black uppercase tracking-wider md:tracking-widest transition-all text-space-400 hover:text-white">Scheduler</button>
-        <button onclick="switchTab('medals')" id="btn-medals" class="w-full text-center px-1 md:px-6 py-2 md:py-3 rounded-xl text-[8.5px] sm:text-[10px] md:text-[11px] font-black uppercase tracking-wider md:tracking-widest transition-all text-space-400 hover:text-white">Medals</button>
-        <button onclick="switchTab('system')" id="btn-system" class="hidden w-full text-center px-1 md:px-6 py-2 md:py-3 rounded-xl text-[8.5px] sm:text-[10px] md:text-[11px] font-black uppercase tracking-wider md:tracking-widest transition-all text-space-400 hover:text-white">System</button>
+    <div id="nav-controls" class="hidden flex flex-wrap items-center justify-center gap-1 md:gap-2 mb-6 bg-space-950/60 p-2 rounded-2xl border border-white/5 w-full shadow-2xl">
+        <button onclick="switchTab('attendance')" id="btn-attendance" class="flex-1 min-w-[80px] px-2 md:px-8 py-3 rounded-xl text-[8px] sm:text-[10px] md:text-[11px] font-black uppercase tracking-widest transition-all bg-cyan-500 text-space-950 shadow-md shadow-cyan-500/10">Attendance</button>
+        <button onclick="switchTab('employees')" id="btn-employees" class="flex-1 min-w-[80px] px-2 md:px-8 py-3 rounded-xl text-[8px] sm:text-[10px] md:text-[11px] font-black uppercase tracking-widest transition-all text-space-400 hover:text-white">Masterlist</button>
+        <button onclick="switchTab('da')" id="btn-da" class="flex-1 min-w-[80px] px-2 md:px-8 py-3 rounded-xl text-[8px] sm:text-[10px] md:text-[11px] font-black uppercase tracking-widest transition-all text-space-400 hover:text-white">DA Records</button>
+        <button onclick="switchTab('reports')" id="btn-reports" class="flex-1 min-w-[80px] px-2 md:px-8 py-3 rounded-xl text-[8px] sm:text-[10px] md:text-[11px] font-black uppercase tracking-widest transition-all text-space-400 hover:text-white"><i class="fa-solid fa-file-shield mr-1 sm:mr-2"></i>INCIDENT REPORT</button>
+        <button onclick="switchTab('attrition')" id="btn-attrition" class="flex-1 min-w-[80px] px-2 md:px-8 py-3 rounded-xl text-[8px] sm:text-[10px] md:text-[11px] font-black uppercase tracking-widest transition-all text-space-400 hover:text-white">Attrition</button>
+        <button onclick="switchTab('chat')" id="btn-chat" class="flex-1 min-w-[80px] px-2 md:px-8 py-3 rounded-xl text-[8px] sm:text-[10px] md:text-[11px] font-black uppercase tracking-widest transition-all text-space-400 hover:text-white"><i class="fa-solid fa-comments mr-1 sm:mr-2"></i>Chatbox</button>
+        <button onclick="switchTab('scheduler')" id="btn-scheduler" class="flex-1 min-w-[80px] px-2 md:px-8 py-3 rounded-xl text-[8px] sm:text-[10px] md:text-[11px] font-black uppercase tracking-widest transition-all text-space-400 hover:text-white">Scheduler</button>
+        <button onclick="switchTab('medals')" id="btn-medals" class="flex-1 min-w-[80px] px-2 md:px-8 py-3 rounded-xl text-[8px] sm:text-[10px] md:text-[11px] font-black uppercase tracking-widest transition-all text-space-400 hover:text-white">Medals</button>
+        <button onclick="switchTab('system')" id="btn-system" class="hidden flex-1 min-w-[80px] px-2 md:px-8 py-3 rounded-xl text-[8px] sm:text-[10px] md:text-[11px] font-black uppercase tracking-widest transition-all text-space-400 hover:text-white">System</button>
     </div>
 
     <div id="day-note-card" class="hidden bg-space-900/70 backdrop-blur-md p-6 rounded-3xl border border-cyan-500/10 mb-6 flex items-start space-x-5 shadow-2xl">
@@ -4012,13 +4012,7 @@
         } catch (e) { console.error("Shift templates load error", e); }
     }
 
-    window.toggleMobileAdminTools = function() {
-        const tools = document.getElementById('top-admin-tools');
-        const chevron = document.getElementById('tools-chevron');
-        if (!tools) return;
-        tools.classList.toggle('max-lg:hidden');
-        if (chevron) chevron.classList.toggle('rotate-180');
-    };
+
 
     async function switchTab(tab) {
         if (portalRole === 'medal' && tab !== 'medals') return;
@@ -4036,11 +4030,8 @@
         const btnAtt = document.getElementById('btn-attendance'), btnEmp = document.getElementById('btn-employees'), btnDa = document.getElementById('btn-da'), btnReports = document.getElementById('btn-reports'), btnAttr = document.getElementById('btn-attrition'), btnMedal = document.getElementById('btn-medals'), btnSystem = document.getElementById('btn-system'), btnSched = document.getElementById('btn-scheduler'), btnChat = document.getElementById('btn-chat');
         const datePicker = document.getElementById('date-picker'), daFilter = document.getElementById('da-filter-container'), excrewBtn = document.getElementById('btn-excrew-filter');
 
-        [btnAtt, btnEmp, btnDa, btnReports, btnAttr, btnMedal, btnSystem, btnSched, btnChat].forEach(btn => { if (!btn) return; btn.className = "w-full text-center px-1 md:px-6 py-2 md:py-3 rounded-xl text-[8.5px] sm:text-[10px] md:text-[11px] font-black uppercase tracking-wider md:tracking-widest transition-all text-space-400 hover:text-white"; });
-        const activeBtn = document.getElementById('btn-' + tab);
-        if (activeBtn) {
-            activeBtn.className = "w-full text-center px-1 md:px-6 py-2 md:py-3 rounded-xl text-[8.5px] sm:text-[10px] md:text-[11px] font-black uppercase tracking-wider md:tracking-widest transition-all bg-cyan-500 text-space-950 shadow-md shadow-cyan-500/10";
-        }
+        [btnAtt, btnEmp, btnDa, btnReports, btnAttr, btnMedal, btnSystem, btnSched, btnChat].forEach(btn => { if (!btn) return; btn.className = "flex-1 min-w-[80px] px-2 md:px-8 py-3 rounded-xl text-[8px] sm:text-[10px] md:text-[11px] font-black uppercase tracking-widest transition-all text-space-400 hover:text-white"; });
+        const activeBtn = document.getElementById('btn-' + tab); if (activeBtn) activeBtn.className = "flex-1 min-w-[80px] px-2 md:px-8 py-3 rounded-xl text-[8px] sm:text-[10px] md:text-[11px] font-black uppercase tracking-widest transition-all bg-cyan-500 text-space-950 shadow-md shadow-cyan-500/10";
 
         if (tab === 'attendance') { datePicker.classList.remove('hidden'); daFilter.classList.add('hidden'); }
         else if (tab === 'medals' || tab === 'scheduler' || tab === 'chat') { datePicker.classList.add('hidden'); daFilter.classList.add('hidden'); }
