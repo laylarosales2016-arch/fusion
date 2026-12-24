@@ -5158,13 +5158,13 @@
         <div class="overflow-x-auto w-full max-w-full rounded-2xl border border-white/10 bg-space-900/40 backdrop-blur-xl shadow-2xl custom-scrollbar">
         <table class="w-full text-left border-collapse table-auto md:min-w-[1000px] lg:min-w-0">
         <thead class="sticky top-0 z-10">
-            <tr class="bg-space-950/95 backdrop-blur-md border-b border-white/10 text-[9px] font-black uppercase tracking-wider text-space-400">
-                <th class="px-4 md:px-6 py-3.5">Personnel Core Identity</th>
-                <th class="px-3 md:px-4 py-3.5">Deployment & Age</th>
+            <tr class="bg-space-950/95 backdrop-blur-md border-b border-cyan-500/20 text-[9px] font-black uppercase tracking-widest text-cyan-400">
+                <th class="px-4 md:px-5 py-3.5">Personnel Core Identity</th>
+                <th class="px-3 md:px-4 py-3.5">Deployment Info</th>
                 <th class="px-3 md:px-4 py-3.5">Government & Mall ID</th>
-                <th class="px-3 md:px-4 py-3.5">Financial Ledger</th>
+                <th class="px-3 md:px-4 py-3.5">Bank Account</th>
                 <th class="px-3 md:px-4 py-3.5">Uniform Units</th>
-                <th class="px-3 md:px-4 py-3.5">Station Certifications & Contact</th>
+                <th class="px-3 md:px-4 py-3.5">Certifications & Contact</th>
             </tr>
         </thead>
         <tbody class="divide-y divide-white/5">`;
@@ -5259,82 +5259,83 @@
             const frame = getMobaFrameStyles(displayPos);
 
             html += `
-            <tr class="hover:bg-cyan-500/[0.04] transition-all group">
-                <td class="px-4 py-3">
-                    <div class="flex items-center gap-3">
+            <tr class="hover:bg-cyan-500/[0.04] transition-all group border-b border-white/5">
+                <td class="px-4 py-3.5 align-top">
+                    <div class="flex items-start gap-3">
                         <div class="moba-frame-wrapper shrink-0"
                              onmouseenter="showGlobalProfileHoverCard(event, '${empB64}')"
                              onmouseleave="hideGlobalProfileHoverCard()"
                              ondblclick="openPersonalProfile('${emp.employee_no}')">
-                            <div class="moba-frame w-11 h-11 cursor-pointer" style="--m1:${frame.m1}; --m2:${frame.m2}; --m3:${frame.m3}; --moba-glow:${frame.glow}; --moba-icon:${frame.icon};">
+                            <div class="moba-frame w-12 h-12 cursor-pointer" style="--m1:${frame.m1}; --m2:${frame.m2}; --m3:${frame.m3}; --moba-glow:${frame.glow}; --moba-icon:${frame.icon};">
                                 <div class="moba-photo-box">
                                     <img src="${getProfilePic(emp.employee_no)}" class="w-full h-full object-cover" onerror="this.src='https://ui-avatars.com/api/?name=${emp.first_name}+${emp.last_name}&background=0b0f19&color=22d3ee'">
                                 </div>
                             </div>
                         </div>
-                        <div>
-                            <div class="flex items-center gap-1">
-                                <h4 class="font-bold text-slate-100 text-xs tracking-tight cursor-pointer select-none group-hover:text-cyan-300 transition-colors" ondblclick="openPersonalProfile('${emp.employee_no}')" title="Double click to view vault profile">${emp.first_name} ${emp.last_name}</h4>
+                        <div class="space-y-1 min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <h4 class="font-black text-white text-xs tracking-tight cursor-pointer select-none group-hover:text-cyan-300 transition-colors" ondblclick="openPersonalProfile('${emp.employee_no}')" title="Double click to view vault profile">${emp.first_name} ${emp.last_name}</h4>
                                 ${msgIcon}
                             </div>
-                            <div class="flex items-center gap-1.5 mt-0.5">
+                            <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
                                 ${getPositionBadgeHtml(displayPos)}
                                 ${badgeHtml}
                             </div>
-                            <p class="text-[8px] text-cyan-400 font-bold uppercase tracking-wider mt-0.5">ID: ${emp.employee_no} • <span class="text-slate-300 font-medium">${emp.marital_status || 'Single'}</span> • <span class="text-emerald-400 font-mono font-bold"><i class="fa-solid fa-phone text-[7px] mr-0.5"></i>${phoneVal}</span></p>
-                            <div class="flex items-center gap-1 mt-0.5">${icons}</div>
+                            <p class="text-[9px] font-bold text-slate-300 tracking-wider pt-0.5"><span class="text-cyan-400">ID:</span> ${emp.employee_no} • <span class="text-slate-400">${emp.marital_status || 'Single'}</span> • <i class="fa-solid fa-phone text-cyan-400 text-[8px] ml-0.5"></i> <span class="text-cyan-300 font-mono">${phoneVal}</span></p>
+                            <div class="flex items-center gap-1 pt-0.5">${icons}</div>
                             ${perfScore}
                             ${activeDaHtml}
                             ${pendingBadgeHtml}
                         </div>
                     </div>
                 </td>
-                <td class="px-3 py-3 whitespace-nowrap">
-                    <div class="space-y-0.5 text-[9px]">
-                        <p class="text-slate-400">Hired: <span class="text-slate-200 font-semibold">${formatDate(emp.date_hired) || '--'}</span></p>
-                        <p class="text-slate-400">Tenure: <span class="text-emerald-400 font-bold">${tenure}</span></p>
-                        <p class="text-slate-400">Age: <span class="text-cyan-400 font-bold">${ageText}</span></p>
-                        <p class="text-slate-400"><i class="fa-solid fa-mobile-screen-button text-[8px] text-emerald-400 mr-1"></i>Phone: <span class="text-emerald-400 font-mono font-bold">${phoneVal}</span></p>
+                <td class="px-3 py-3.5 align-top whitespace-nowrap">
+                    <div class="space-y-1 text-[9.5px]">
+                        <p class="text-slate-400 font-bold uppercase text-[8px]">Hired: <span class="text-white font-bold text-[9.5px] block font-sans">${formatDate(emp.date_hired) || '--'}</span></p>
+                        <p class="text-slate-400 font-bold uppercase text-[8px]">Tenure: <span class="text-emerald-400 font-black text-[10px] block">${tenure}</span></p>
+                        <p class="text-slate-400 font-bold uppercase text-[8px]">Age: <span class="text-slate-200 font-bold text-[9.5px] block">${ageText}</span></p>
+                        <p class="text-slate-400 font-bold uppercase text-[8px]">Phone: <span class="text-cyan-300 font-mono font-bold text-[9px] block">${phoneVal}</span></p>
                     </div>
                 </td>
-                <td class="px-3 py-3">
-                    <div class="space-y-0.5 font-mono text-[9px] text-slate-300 bg-space-950/50 p-2 rounded-lg border border-white/5 min-w-[140px]">
-                        <div class="flex items-center justify-between"><span class="text-[7px] text-space-400 font-sans font-black uppercase tracking-tighter opacity-60">SSS</span><span>${emp.sss || '--'}</span></div>
-                        <div class="flex items-center justify-between"><span class="text-[7px] text-space-400 font-sans font-black uppercase tracking-tighter opacity-60">TIN</span><span>${emp.tin_number || '--'}</span></div>
-                        <div class="flex items-center justify-between"><span class="text-[7px] text-space-400 font-sans font-black uppercase tracking-tighter opacity-60">PHILH</span><span>${emp.phil_health || '--'}</span></div>
-                        <div class="flex items-center justify-between"><span class="text-[7px] text-space-400 font-sans font-black uppercase tracking-tighter opacity-60">PAGIBIG</span><span>${emp.pagibig || '--'}</span></div>
-                        <div class="flex items-center justify-between pt-0.5 border-t border-white/5"><span class="text-[7px] text-cyan-400 font-sans font-black uppercase tracking-tighter">MALL ID</span><span class="text-cyan-400 font-bold">${emp.mall_id_no || '--'}</span></div>
+                <td class="px-3 py-3.5 align-top">
+                    <div class="space-y-1 font-mono text-[9px] bg-space-950/80 p-2.5 rounded-xl border border-white/10 min-w-[135px] shadow-inner">
+                        <div class="flex items-center justify-between"><span class="text-[7px] text-slate-400 font-sans font-extrabold uppercase">SSS</span><span class="text-slate-200 font-semibold">${emp.sss || '--'}</span></div>
+                        <div class="flex items-center justify-between"><span class="text-[7px] text-slate-400 font-sans font-extrabold uppercase">TIN</span><span class="text-slate-200 font-semibold">${emp.tin_number || '--'}</span></div>
+                        <div class="flex items-center justify-between"><span class="text-[7px] text-slate-400 font-sans font-extrabold uppercase">PHILH</span><span class="text-slate-200 font-semibold">${emp.phil_health || '--'}</span></div>
+                        <div class="flex items-center justify-between"><span class="text-[7px] text-slate-400 font-sans font-extrabold uppercase">PAGIBIG</span><span class="text-slate-200 font-semibold">${emp.pagibig || '--'}</span></div>
+                        <div class="flex items-center justify-between pt-1 border-t border-white/10 mt-0.5"><span class="text-[7px] text-cyan-400 font-sans font-black uppercase tracking-wider">MALL ID</span><span class="text-cyan-300 font-bold font-mono text-[10px]">${emp.mall_id_no || '--'}</span></div>
                     </div>
                 </td>
-                <td class="px-3 py-3">
-                    <div class="bg-space-950/50 p-2 rounded-lg border border-white/5 min-w-[120px]">
-                        <p class="text-[10px] font-bold text-slate-200">${emp.bank || 'No Bank'}</p>
-                        <p class="text-[9px] text-cyan-400 font-mono mt-0.5 font-bold">${emp.bank_account_number || '---'}</p>
+                <td class="px-3 py-3.5 align-top">
+                    <div class="bg-space-950/80 px-2.5 py-2 rounded-xl border border-white/10 min-w-[120px] shadow-inner space-y-0.5">
+                        <p class="text-[10px] font-black text-white">${emp.bank || 'No Bank'}</p>
+                        <p class="text-[9px] text-cyan-400 font-mono font-bold tracking-wider">${emp.bank_account_number || '---'}</p>
                     </div>
                 </td>
-                <td class="px-3 py-3">
-                    <div class="space-y-1">
+                <td class="px-3 py-3.5 align-top">
+                    <div class="space-y-1.5">
                         <div class="flex flex-wrap gap-1">
-                            <span class="text-[7px] bg-space-950 text-space-300 px-1.5 py-0.2 rounded border border-white/5 font-mono">C: ${emp.uniform_cap || 0}</span>
-                            <span class="text-[7px] bg-space-950 text-space-300 px-1.5 py-0.2 rounded border border-white/5 font-mono">A: ${emp.uniform_apron || 0}</span>
-                            <span class="text-[7px] bg-space-950 text-space-300 px-1.5 py-0.2 rounded border border-white/5 font-mono">S: ${emp.uniform_shirt || 0}</span>
-                            <span class="text-[7px] bg-space-950 text-space-300 px-1.5 py-0.2 rounded border border-white/5 font-mono">P: ${emp.uniform_pants || 0}</span>
+                            <span class="text-[7.5px] bg-space-950 text-slate-300 px-1.5 py-0.5 rounded-md border border-white/10 font-bold">C: <strong class="text-cyan-400">${emp.uniform_cap || 0}</strong></span>
+                            <span class="text-[7.5px] bg-space-950 text-slate-300 px-1.5 py-0.5 rounded-md border border-white/10 font-bold">A: <strong class="text-cyan-400">${emp.uniform_apron || 0}</strong></span>
+                            <span class="text-[7.5px] bg-space-950 text-slate-300 px-1.5 py-0.5 rounded-md border border-white/10 font-bold">S: <strong class="text-cyan-400">${emp.uniform_shirt || 0}</strong></span>
+                            <span class="text-[7.5px] bg-space-950 text-slate-300 px-1.5 py-0.5 rounded-md border border-white/10 font-bold">P: <strong class="text-cyan-400">${emp.uniform_pants || 0}</strong></span>
                         </div>
-                        <div class="text-[7px] text-cyan-400/90 font-bold flex gap-2">
-                            <p>S: <span class="text-white">${emp.shirt_size || '--'}</span></p>
-                            <p>P: <span class="text-white">${emp.pants_size || '--'}</span></p>
+                        <div class="text-[8px] text-slate-300 font-semibold space-y-0.5">
+                            <p>Shirt: <span class="text-cyan-300 font-bold">${emp.shirt_size || '--'}</span></p>
+                            <p>Pants: <span class="text-cyan-300 font-bold">${emp.pants_size || '--'}</span></p>
                         </div>
                     </div>
                 </td>
-                <td class="px-3 py-3">
-                    <div class="space-y-1">
+                <td class="px-3 py-3.5 align-top">
+                    <div class="space-y-1.5">
                         <div>
-                            <span class="glass-badge ${certBadgeClass} inline-block !text-[7px] !py-0.2 !px-1.5 font-bold">${certBadgeText}</span>
+                            <span class="glass-badge ${certBadgeClass} inline-flex items-center gap-1 !text-[7.5px] !py-0.5 !px-2 font-black uppercase tracking-wider">${certBadgeText}</span>
                             ${certTagsHtml}
                         </div>
-                        <div class="mt-1 pt-1 border-t border-white/5">
-                            <p class="text-[9px] font-semibold text-slate-200">${emp.emergency_contact_name || '--'}</p>
-                            <p class="text-[8px] text-cyan-400 font-mono font-bold"><i class="fa-solid fa-phone text-[7px] mr-1"></i>${emp.emergency_contact_phone || '--'}</p>
+                        <div class="pt-1 border-t border-white/10">
+                            <span class="text-[7px] font-bold text-slate-400 uppercase block">Emergency Contact</span>
+                            <p class="text-[10px] font-black text-white">${emp.emergency_contact_name || '--'}</p>
+                            <p class="text-[9px] text-cyan-400 font-mono font-bold"><i class="fa-solid fa-phone text-[7px] mr-1"></i>${emp.emergency_contact_phone || '--'}</p>
                         </div>
                     </div>
                 </td>
