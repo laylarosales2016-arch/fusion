@@ -5,8 +5,7 @@ async function closeIncidentReportCase(reportId) {
 
     try {
         const { error } = await sb.from('cod_incident_reports').update({
-            status: 'RESOLVED',
-            updated_at: new Date().toISOString()
+            status: 'RESOLVED'
         }).eq('id', reportId);
 
         if (error) throw error;
