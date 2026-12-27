@@ -538,6 +538,7 @@
         <button onclick="switchTab('chat')" id="btn-chat" class="flex-1 min-w-[80px] px-2 md:px-8 py-3 rounded-xl text-[8px] sm:text-[10px] md:text-[11px] font-black uppercase tracking-widest transition-all text-space-400 hover:text-white"><i class="fa-solid fa-comments mr-1 sm:mr-2"></i>Chatbox</button>
         <button onclick="switchTab('scheduler')" id="btn-scheduler" class="flex-1 min-w-[80px] px-2 md:px-8 py-3 rounded-xl text-[8px] sm:text-[10px] md:text-[11px] font-black uppercase tracking-widest transition-all text-space-400 hover:text-white">Scheduler</button>
         <button onclick="switchTab('medals')" id="btn-medals" class="flex-1 min-w-[80px] px-2 md:px-8 py-3 rounded-xl text-[8px] sm:text-[10px] md:text-[11px] font-black uppercase tracking-widest transition-all text-space-400 hover:text-white">Medals</button>
+        <button onclick="switchTab('irforms')" id="btn-irforms" class="flex-1 min-w-[80px] px-2 md:px-8 py-3 rounded-xl text-[8px] sm:text-[10px] md:text-[11px] font-black uppercase tracking-widest transition-all text-space-400 hover:text-white"><i class="fa-solid fa-file-circle-exclamation mr-1 sm:mr-2 text-rose-400"></i>IR Form</button>
         <button onclick="switchTab('system')" id="btn-system" class="hidden flex-1 min-w-[80px] px-2 md:px-8 py-3 rounded-xl text-[8px] sm:text-[10px] md:text-[11px] font-black uppercase tracking-widest transition-all text-space-400 hover:text-white">System</button>
     </div>
 
@@ -3028,8 +3029,32 @@
             if (window.currentVaultEmp) {
                 checkPendingIRsForVault(window.currentVaultEmp);
             }
+            if (activeTab === 'irforms') {
+                renderIRFormAdminPanel(document.getElementById('attendance-list'));
+            } else {
+                renderMain();
+            }
         } catch (err) {
             alert("Failed to close case: " + err.message);
+        }
+    }
+
+    async function deleteIncidentReport(reportId) {
+        if (typeof window.deleteCodReport === 'function') {
+            return window.deleteCodReport(reportId);
+        }
+        if (!confirm(`Are you sure you want to permanently delete Incident Report ${reportId}?`)) return;
+        try {
+            const { error } = await sb.from('cod_incident_reports').delete().eq('id', reportId);
+            if (error) throw error;
+            alert("✅ Incident Report Deleted Successfully.");
+            if (activeTab === 'irforms') {
+                renderIRFormAdminPanel(document.getElementById('attendance-list'));
+            } else {
+                renderMain();
+            }
+        } catch (e) {
+            alert("Delete failed: " + e.message);
         }
     }
 
@@ -4093,14 +4118,14 @@
             } catch (e) {}
         }
 
-        const btnAtt = document.getElementById('btn-attendance'), btnEmp = document.getElementById('btn-employees'), btnDa = document.getElementById('btn-da'), btnReports = document.getElementById('btn-reports'), btnAttr = document.getElementById('btn-attrition'), btnMedal = document.getElementById('btn-medals'), btnSystem = document.getElementById('btn-system'), btnSched = document.getElementById('btn-scheduler'), btnChat = document.getElementById('btn-chat');
+        const btnAtt = document.getElementById('btn-attendance'), btnEmp = document.getElementById('btn-employees'), btnDa = document.getElementById('btn-da'), btnReports = document.getElementById('btn-reports'), btnAttr = document.getElementById('btn-attrition'), btnMedal = document.getElementById('btn-medals'), btnSystem = document.getElementById('btn-system'), btnSched = document.getElementById('btn-scheduler'), btnChat = document.getElementById('btn-chat'), btnIrForms = document.getElementById('btn-irforms');
         const datePicker = document.getElementById('date-picker'), daFilter = document.getElementById('da-filter-container'), excrewBtn = document.getElementById('btn-excrew-filter');
 
-        [btnAtt, btnEmp, btnDa, btnReports, btnAttr, btnMedal, btnSystem, btnSched, btnChat].forEach(btn => { if (!btn) return; btn.className = "flex-1 min-w-[80px] px-2 md:px-8 py-3 rounded-xl text-[8px] sm:text-[10px] md:text-[11px] font-black uppercase tracking-widest transition-all text-space-400 hover:text-white"; });
+        [btnAtt, btnEmp, btnDa, btnReports, btnAttr, btnMedal, btnSystem, btnSched, btnChat, btnIrForms].forEach(btn => { if (!btn) return; btn.className = "flex-1 min-w-[80px] px-2 md:px-8 py-3 rounded-xl text-[8px] sm:text-[10px] md:text-[11px] font-black uppercase tracking-widest transition-all text-space-400 hover:text-white"; });
         const activeBtn = document.getElementById('btn-' + tab); if (activeBtn) activeBtn.className = "flex-1 min-w-[80px] px-2 md:px-8 py-3 rounded-xl text-[8px] sm:text-[10px] md:text-[11px] font-black uppercase tracking-widest transition-all bg-cyan-500 text-space-950 shadow-md shadow-cyan-500/10";
 
         if (tab === 'attendance') { datePicker.classList.remove('hidden'); daFilter.classList.add('hidden'); }
-        else if (tab === 'medals' || tab === 'scheduler' || tab === 'chat') { datePicker.classList.add('hidden'); daFilter.classList.add('hidden'); }
+        else if (tab === 'medals' || tab === 'scheduler' || tab === 'chat' || tab === 'irforms') { datePicker.classList.add('hidden'); daFilter.classList.add('hidden'); }
         else { datePicker.classList.add('hidden'); daFilter.classList.remove('hidden'); }
 
         if (tab === 'employees' || tab === 'da') excrewBtn.classList.remove('hidden');
@@ -4112,7 +4137,7 @@
         if (topAdminTools) topAdminTools.classList.toggle('hidden', !isAdmin);
         if (mobileToolsWrapper) mobileToolsWrapper.classList.toggle('hidden', !isAdmin);
 
-        const hideHeaderTools = ['attendance', 'da', 'reports', 'attrition', 'chat', 'scheduler', 'medals'].includes(tab);
+        const hideHeaderTools = ['attendance', 'da', 'reports', 'attrition', 'chat', 'scheduler', 'medals', 'irforms'].includes(tab);
 
         const hcPill = document.getElementById('btn-headcount-settings');
         const mallWarnBtn = document.getElementById('btn-mallid-renewal-alert');
@@ -4382,6 +4407,7 @@
         const listContainer = document.getElementById('attendance-list'), titleEl = document.getElementById('main-breakdown-title');
         if (activeTab === 'attendance') { titleEl.innerText = "Attendance"; renderAttendance(listContainer); }
         else if (activeTab === 'reports') { titleEl.innerText = "Code of Discipline Incident Reports"; renderIncidentReportsPanel(listContainer); }
+        else if (activeTab === 'irforms') { titleEl.innerText = "Employee IR Form Warning & Case Hub"; renderIRFormAdminPanel(listContainer); }
         else if (activeTab === 'employees') { titleEl.innerText = showExcrew ? "Excrew Personnel Archive" : "Active Crew"; renderCrewProfiles(listContainer, filteredEmps); }
         else if (activeTab === 'scheduler') { titleEl.innerText = "Personnel Deployment Grid"; renderScheduler(listContainer); }
         else if (activeTab === 'chat') { titleEl.innerText = "Terminal Chat Core"; renderChat(listContainer); }
@@ -4764,6 +4790,364 @@
         });
 
         listContainer.innerHTML = cardsHtml;
+    }
+
+    async function renderIRFormAdminPanel(container) {
+        container.innerHTML = `
+            <div class="p-16 text-center">
+                <div class="loader ease-linear rounded-full border-4 border-t-4 border-rose-500 h-10 w-10 mx-auto mb-4"></div>
+                <p class="text-rose-400 font-mono text-xs font-bold uppercase tracking-widest">Loading IR Form Warning & Case Registry...</p>
+            </div>`;
+
+        let reports = [];
+        try {
+            const { data, error } = await sb.from('cod_incident_reports').select('*').order('timestamp', { ascending: false });
+            if (!error && data) reports = data;
+        } catch (e) {
+            console.error("Failed to fetch IR reports for admin panel:", e);
+        }
+        window.cachedIncidentReports = reports;
+
+        const pendingIRs = reports.filter(r => r.status !== 'RESOLVED' && r.status !== 'DISMISSED');
+        const explanationRequired = reports.filter(r => r.status === 'EXPLANATION_REQUIRED' || r.status === 'PENDING_EXPLANATION');
+        const pendingReview = reports.filter(r => r.status === 'PENDING' || r.status === 'PENDING_REVIEW');
+        const resolvedCount = reports.filter(r => r.status === 'RESOLVED').length;
+
+        const empWarningMap = {};
+        pendingIRs.forEach(r => {
+            const key = r.employee_id || r.employee_name;
+            if (!key) return;
+            if (!empWarningMap[key]) empWarningMap[key] = [];
+            empWarningMap[key].push(r);
+        });
+
+        const employeesWithWarningsCount = Object.keys(empWarningMap).length;
+
+        let html = `
+        <div class="mb-6 grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="bg-space-950/60 p-3.5 rounded-2xl border border-rose-500/20 backdrop-blur-md flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400 shrink-0"><i class="fa-solid fa-file-circle-exclamation text-sm"></i></div>
+                <div><p class="text-[8px] font-black text-space-400 uppercase tracking-widest">Uncompleted IRs</p><p class="text-base font-black text-rose-400">${pendingIRs.length}</p></div>
+            </div>
+            <div class="bg-space-950/60 p-3.5 rounded-2xl border border-amber-500/20 backdrop-blur-md flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 shrink-0"><i class="fa-solid fa-triangle-exclamation text-sm"></i></div>
+                <div><p class="text-[8px] font-black text-space-400 uppercase tracking-widest">Crew Warnings</p><p class="text-base font-black text-amber-400">${employeesWithWarningsCount}</p></div>
+            </div>
+            <div class="bg-space-950/60 p-3.5 rounded-2xl border border-cyan-500/20 backdrop-blur-md flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400 shrink-0"><i class="fa-solid fa-folder-open text-sm"></i></div>
+                <div><p class="text-[8px] font-black text-space-400 uppercase tracking-widest">Total Issued</p><p class="text-base font-black text-white">${reports.length}</p></div>
+            </div>
+            <div class="bg-space-950/60 p-3.5 rounded-2xl border border-emerald-500/20 backdrop-blur-md flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 shrink-0"><i class="fa-solid fa-circle-check text-sm"></i></div>
+                <div><p class="text-[8px] font-black text-space-400 uppercase tracking-widest">Case Closed</p><p class="text-base font-black text-emerald-400">${resolvedCount}</p></div>
+            </div>
+        </div>
+
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3 bg-space-950/60 p-3 rounded-2xl border border-white/5">
+            <div class="flex flex-wrap items-center gap-2 flex-1">
+                <input type="text" id="ir-hub-search" oninput="filterIRHubRender()" placeholder="Search Crew Name or IR No..." class="bg-space-950 border border-white/10 text-white rounded-xl px-3 py-2 text-xs font-semibold outline-none focus:ring-1 focus:ring-cyan-500 w-full sm:w-56">
+                <select id="ir-hub-filter" onchange="filterIRHubRender()" class="bg-space-950 border border-white/10 text-slate-300 rounded-xl px-3 py-2 text-xs font-semibold outline-none focus:ring-1 focus:ring-cyan-500">
+                    <option value="WARNINGS_ONLY">Employees with IR Warnings (Uncompleted)</option>
+                    <option value="EXPLANATION_REQUIRED">Awaiting Explanation</option>
+                    <option value="PENDING_REVIEW">Pending Admin Review</option>
+                    <option value="RESOLVED">Resolved (Case Closed)</option>
+                    <option value="ALL">All Employees & IR Records</option>
+                </select>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="window.openFileIRModal ? window.openFileIRModal() : (window.switchCodSubTab && window.switchCodSubTab('new'))" class="bg-rose-500/20 border border-rose-500/40 text-rose-300 rounded-xl px-4 py-2 font-black text-xs uppercase tracking-widest hover:bg-rose-500/30 transition-all shadow-lg flex items-center gap-1.5">
+                    <i class="fa-solid fa-file-circle-plus"></i> File New IR Form
+                </button>
+                <button onclick="renderIRFormAdminPanel(document.getElementById('attendance-list'))" class="bg-cyan-500/20 border border-cyan-500/30 text-cyan-400 rounded-xl px-3 py-2 font-bold text-xs uppercase tracking-widest hover:bg-cyan-500/30 transition-all">
+                    <i class="fa-solid fa-rotate mr-1"></i>Refresh
+                </button>
+            </div>
+        </div>
+
+        <div id="ir-hub-cards-container" class="space-y-4"></div>`;
+
+        container.innerHTML = html;
+        window.allIRHubReports = reports;
+        filterIRHubRender();
+    }
+
+    function filterIRHubRender() {
+        const container = document.getElementById('ir-hub-cards-container');
+        if (!container) return;
+
+        const search = (document.getElementById('ir-hub-search')?.value || '').toLowerCase();
+        const filter = document.getElementById('ir-hub-filter')?.value || 'WARNINGS_ONLY';
+        const reports = window.allIRHubReports || [];
+
+        const empReportsMap = {};
+        reports.forEach(r => {
+            let empNo = r.employee_id || r.employee_no || r.offender_emp_no || r.offender_id || r.emp_no;
+            if (!empNo && r.id && typeof r.id === 'string' && r.id.startsWith('IR-')) {
+                const parts = r.id.split('-');
+                if (parts.length >= 2 && /^\d+$/.test(parts[1])) {
+                    empNo = parts[1];
+                }
+            }
+
+            let empName = (r.offender_name || r.employee_name || r.offender || r.employeeName || '').trim();
+
+            let emp = (employees || []).find(e => {
+                if (empNo && (e.employee_no === empNo || e.id === empNo)) return true;
+                if (empName) {
+                    const full1 = `${e.first_name || ''} ${e.last_name || ''}`.trim().toLowerCase();
+                    const full2 = `${e.last_name || ''} ${e.first_name || ''}`.trim().toLowerCase();
+                    const target = empName.toLowerCase();
+                    if (full1 === target || full2 === target || target.includes(full1) || full1.includes(target)) return true;
+                }
+                return false;
+            });
+
+            if (emp) {
+                if (!empNo) empNo = emp.employee_no;
+                if (!empName) empName = `${emp.first_name || ''} ${emp.last_name || ''}`.trim();
+            }
+
+            const empKey = empNo || (empName ? empName.toLowerCase() : (r.id || 'unknown'));
+            const displayName = empName || (emp ? `${emp.first_name || ''} ${emp.last_name || ''}`.trim() : (empNo ? `Employee #${empNo}` : 'Unknown Employee'));
+            const displayEmpNo = empNo || (emp ? emp.employee_no : '--');
+
+            if (!empReportsMap[empKey]) {
+                empReportsMap[empKey] = {
+                    emp: emp || null,
+                    name: displayName,
+                    empNo: displayEmpNo,
+                    reports: []
+                };
+            }
+            empReportsMap[empKey].reports.push(r);
+        });
+
+        let empList = Object.values(empReportsMap).filter(eObj => {
+            const emp = eObj.emp;
+            if (emp) {
+                const pos = (emp.position || '').toLowerCase();
+                const fullName = `${emp.first_name || ''} ${emp.last_name || ''}`.trim().toLowerCase();
+                if (pos.includes('excrew') || fullName.includes('marcyl maquiling')) return false;
+            }
+            const nameLower = (eObj.name || '').toLowerCase();
+            if (nameLower.includes('excrew') || nameLower.includes('marcyl maquiling')) return false;
+            return true;
+        });
+
+        if (filter === 'WARNINGS_ONLY') {
+            empList = empList.filter(e => e.reports.some(r => r.status !== 'RESOLVED' && r.status !== 'DISMISSED'));
+        } else if (filter === 'EXPLANATION_REQUIRED') {
+            empList = empList.filter(e => e.reports.some(r => r.status === 'EXPLANATION_REQUIRED' || r.status === 'PENDING_EXPLANATION'));
+        } else if (filter === 'PENDING_REVIEW') {
+            empList = empList.filter(e => e.reports.some(r => r.status === 'PENDING' || r.status === 'PENDING_REVIEW'));
+        } else if (filter === 'RESOLVED') {
+            empList = empList.filter(e => e.reports.some(r => r.status === 'RESOLVED'));
+        }
+
+        if (search) {
+            empList = empList.filter(e => {
+                const nameMatch = e.name.toLowerCase().includes(search) || e.empNo.toLowerCase().includes(search);
+                const reportMatch = e.reports.some(r => (r.report_number || '').toLowerCase().includes(search) || (r.title || r.incident_type || '').toLowerCase().includes(search));
+                return nameMatch || reportMatch;
+            });
+        }
+
+        if (empList.length === 0) {
+            container.innerHTML = `
+                <div class="p-16 text-center glass-card rounded-3xl border border-white/5 space-y-3">
+                    <i class="fa-solid fa-clipboard-check text-4xl text-emerald-400 block"></i>
+                    <h4 class="text-sm font-black text-white uppercase tracking-widest">No Active IR Form Warnings Found</h4>
+                    <p class="text-xs text-slate-400">All crew personnel are clear of pending incident report explanations.</p>
+                </div>`;
+            return;
+        }
+
+        let cardsHtml = '<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">';
+        empList.forEach(eObj => {
+            const emp = eObj.emp;
+            const empNo = eObj.empNo;
+            const name = eObj.name;
+            const allEmpIRs = eObj.reports;
+            const pendingIRs = allEmpIRs.filter(r => r.status !== 'RESOLVED' && r.status !== 'DISMISSED');
+            const warningCount = pendingIRs.length;
+
+            const photoUrl = emp ? getProfilePic(emp.employee_no) : `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=0b0f19&color=22d3ee`;
+
+            cardsHtml += `
+            <div onclick="openEmployeeIRDetailModal('${empNo}')" class="relative group cursor-pointer p-4 glass-card rounded-3xl border border-white/10 hover:border-cyan-500/50 hover:bg-space-900/80 hover:scale-[1.03] transition-all duration-200 shadow-xl flex flex-col items-center text-center select-none">
+                <!-- Circular Badge on Top Right of Photo -->
+                ${warningCount > 0 ? `
+                    <div class="absolute -top-2 -right-2 z-20 w-8 h-8 rounded-full bg-rose-600 text-white font-black text-xs border-2 border-space-950 flex items-center justify-center shadow-lg shadow-rose-600/60 animate-pulse" title="${warningCount} Uncompleted IR Forms">
+                        ${warningCount}
+                    </div>
+                ` : `
+                    <div class="absolute -top-1.5 -right-1.5 z-20 w-6 h-6 rounded-full bg-emerald-500 text-space-950 font-black text-[10px] border-2 border-space-950 flex items-center justify-center shadow-sm" title="All IR Cases Resolved">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
+                `}
+
+                <!-- Employee Photo -->
+                <div class="relative w-20 h-20 rounded-2xl border-2 ${warningCount > 0 ? 'border-rose-500/50 group-hover:border-rose-400' : 'border-cyan-500/30 group-hover:border-cyan-400'} overflow-hidden shadow-inner bg-space-950 flex items-center justify-center mb-2.5">
+                    <img src="${photoUrl}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=0b0f19&color=22d3ee'">
+                </div>
+
+                <!-- Name & Position -->
+                <h4 class="text-xs font-black text-white group-hover:text-cyan-300 transition-colors line-clamp-1 leading-snug">${name}</h4>
+                <p class="text-[9px] font-bold text-cyan-400 uppercase tracking-wider mt-0.5">${emp && emp.position ? emp.position : 'Crew'}</p>
+                <p class="text-[9.5px] font-mono text-slate-400 mt-1">ID: <span class="text-cyan-300 font-bold">${empNo}</span></p>
+
+                <div class="mt-3 w-full pt-2 border-t border-white/5 flex items-center justify-center gap-1 text-[9px] font-extrabold ${warningCount > 0 ? 'text-rose-400' : 'text-slate-400'}">
+                    <span>${warningCount > 0 ? `${warningCount} Pending IR${warningCount > 1 ? 's' : ''}` : 'No Pending IR'}</span>
+                    <i class="fa-solid fa-chevron-right text-[8px]"></i>
+                </div>
+            </div>`;
+        });
+        cardsHtml += '</div>';
+
+        container.innerHTML = cardsHtml;
+    }
+
+    function openEmployeeIRDetailModal(empNo) {
+        const reports = window.allIRHubReports || window.cachedIncidentReports || [];
+
+        let emp = (employees || []).find(e => e.employee_no === empNo || e.id === empNo);
+        let empReports = reports.filter(r => {
+            let rEmpNo = r.employee_id || r.employee_no || r.offender_emp_no || r.offender_id || r.emp_no;
+            if (!rEmpNo && r.id && typeof r.id === 'string' && r.id.startsWith('IR-')) {
+                const parts = r.id.split('-');
+                if (parts.length >= 2 && /^\d+$/.test(parts[1])) rEmpNo = parts[1];
+            }
+            if (rEmpNo === empNo) return true;
+            if (emp) {
+                let rEmpName = (r.offender_name || r.employee_name || r.offender || '').trim().toLowerCase();
+                let empName = `${emp.first_name || ''} ${emp.last_name || ''}`.trim().toLowerCase();
+                if (rEmpName && (rEmpName === empName || rEmpName.includes(empName) || empName.includes(rEmpName))) return true;
+            }
+            return false;
+        });
+
+        const empName = emp ? `${emp.first_name || ''} ${emp.last_name || ''}`.trim() : (empReports[0]?.offender_name || empReports[0]?.employee_name || `Employee #${empNo}`);
+        const pendingIRs = empReports.filter(r => r.status !== 'RESOLVED' && r.status !== 'DISMISSED');
+        const warningCount = pendingIRs.length;
+        const photoUrl = emp ? getProfilePic(emp.employee_no) : `https://ui-avatars.com/api/?name=${encodeURIComponent(empName)}&background=0b0f19&color=22d3ee`;
+
+        let modal = document.getElementById('employee-ir-modal');
+        if (!modal) {
+            modal = document.createElement('div');
+            modal.id = 'employee-ir-modal';
+            modal.className = "fixed inset-0 z-[120] flex items-center justify-center p-4 backdrop-blur-xl bg-space-950/80 overflow-y-auto";
+            document.body.appendChild(modal);
+        }
+
+        let itemsHtml = '';
+        if (empReports.length === 0) {
+            itemsHtml = `
+            <div class="p-8 text-center text-slate-400">
+                <i class="fa-solid fa-circle-check text-3xl text-emerald-400 mb-2 block"></i>
+                <p class="text-xs font-bold uppercase tracking-wider">No Incident Reports on File</p>
+            </div>`;
+        } else {
+            empReports.forEach(r => {
+                const isResolved = r.status === 'RESOLVED';
+                const isDismissed = r.status === 'DISMISSED';
+                const isExplanationRequired = r.status === 'EXPLANATION_REQUIRED' || r.status === 'PENDING_EXPLANATION';
+
+                let statusBadge = '';
+                if (isResolved) {
+                    statusBadge = `<span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 text-[9px] font-black uppercase tracking-wider"><i class="fa-solid fa-circle-check mr-1"></i> CASE CLOSED</span>`;
+                } else if (isDismissed) {
+                    statusBadge = `<span class="px-2.5 py-1 rounded-lg bg-slate-500/20 border border-slate-500/30 text-slate-300 text-[9px] font-black uppercase tracking-wider">DISMISSED</span>`;
+                } else if (isExplanationRequired) {
+                    statusBadge = `<span class="px-2.5 py-1 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-300 text-[9px] font-black uppercase tracking-wider animate-pulse"><i class="fa-solid fa-triangle-exclamation mr-1"></i> EXPLANATION REQUIRED</span>`;
+                } else {
+                    statusBadge = `<span class="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-500/30 text-amber-300 text-[9px] font-black uppercase tracking-wider"><i class="fa-solid fa-clock mr-1"></i> PENDING REVIEW</span>`;
+                }
+
+                const title = r.title || r.incident_type || r.offence_title || 'Incident Report';
+                const reportNo = r.report_number || r.id;
+                const date = r.date || (r.timestamp ? r.timestamp.split('T')[0] : '--');
+                const loc = r.location || 'Store Location';
+
+                itemsHtml += `
+                <div class="bg-space-950/90 p-4 rounded-2xl border border-white/10 space-y-3 shadow-inner">
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 border-b border-white/5 pb-2">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="font-mono text-cyan-400 font-bold text-xs">${reportNo}</span>
+                                <h4 class="font-black text-white text-sm tracking-tight">${title}</h4>
+                            </div>
+                            <p class="text-[10px] font-bold text-slate-400 mt-0.5">
+                                <i class="fa-solid fa-calendar-day text-cyan-400 mr-1"></i> ${date} • <i class="fa-solid fa-location-dot text-rose-400 mr-1"></i> ${loc} • <span class="text-slate-300">${r.incident_type || r.incident_source || 'Store Complaint'}</span>
+                            </p>
+                        </div>
+                        <div>${statusBadge}</div>
+                    </div>
+
+                    <div class="bg-space-900/80 p-3 rounded-xl border border-white/5 space-y-1">
+                        <span class="text-[8px] font-black text-cyan-400 uppercase tracking-widest block">Employee Explanation</span>
+                        ${r.explanation && r.explanation.trim() ? `
+                            <p class="text-xs font-medium text-slate-200 leading-relaxed">${r.explanation}</p>
+                        ` : `
+                            <p class="text-xs text-rose-300/80 italic font-medium"><i class="fa-solid fa-circle-exclamation text-[10px] mr-1"></i> Employee has not yet submitted explanation form for this IR.</p>
+                        `}
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-white/5">
+                        <div class="flex items-center gap-2">
+                            ${!isResolved ? `
+                                <button onclick="closeIncidentReportCase('${r.id}'); setTimeout(() => openEmployeeIRDetailModal('${empNo}'), 400);" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 text-[9px] font-extrabold uppercase tracking-wider hover:bg-emerald-500/30 transition-all flex items-center gap-1 shadow-sm">
+                                    <i class="fa-solid fa-lock text-[9px]"></i> Case Closed
+                                </button>
+                            ` : ''}
+                            <button onclick="window.deleteCodReport ? window.deleteCodReport('${r.id}') : deleteIncidentReport('${r.id}'); setTimeout(() => openEmployeeIRDetailModal('${empNo}'), 400);" class="px-3 py-1.5 rounded-xl bg-rose-500/20 border border-rose-500/30 text-rose-300 text-[9px] font-extrabold uppercase tracking-wider hover:bg-rose-500/30 transition-all flex items-center gap-1 shadow-sm">
+                                <i class="fa-solid fa-trash text-[9px]"></i> Delete IR
+                            </button>
+                        </div>
+                        <button onclick="openReportDetailModal('${r.id}')" class="px-3 py-1.5 rounded-xl bg-cyan-500/20 border border-cyan-500/30 text-cyan-300 text-[9px] font-extrabold uppercase tracking-wider hover:bg-cyan-500/30 transition-all flex items-center gap-1">
+                            <i class="fa-solid fa-eye text-[9px]"></i> View Form Details
+                        </button>
+                    </div>
+                </div>`;
+            });
+        }
+
+        modal.innerHTML = `
+        <div class="glass-card p-6 rounded-[2rem] max-w-3xl w-full max-h-[90vh] overflow-y-auto relative animate-in fade-in zoom-in duration-200 border-white/10 space-y-5">
+            <div class="flex items-center justify-between border-b border-white/10 pb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-14 h-14 rounded-2xl border-2 border-cyan-500/40 overflow-hidden bg-space-950 flex items-center justify-center shrink-0">
+                        <img src="${photoUrl}" class="w-full h-full object-cover" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(empName)}&background=0b0f19&color=22d3ee'">
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h3 class="text-lg font-black text-white tracking-tight">${empName}</h3>
+                            ${emp && emp.position ? `<span class="px-2.5 py-0.5 rounded-md bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-[9px] font-extrabold uppercase">${emp.position}</span>` : ''}
+                        </div>
+                        <p class="text-xs font-bold text-slate-400 mt-0.5">
+                            ID: <span class="font-mono text-cyan-300">${empNo}</span> • Total IR Records: <span class="text-white font-bold">${empReports.length}</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    ${warningCount > 0 ? `
+                        <span class="px-3 py-1.5 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-300 text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 animate-pulse">
+                            <i class="fa-solid fa-triangle-exclamation"></i> ${warningCount} UNCOMPLETED
+                        </span>
+                    ` : ''}
+                    <button onclick="window.openFileIRModal ? window.openFileIRModal('${empNo}') : null" class="px-3 py-1.5 rounded-xl bg-rose-500/20 border border-rose-500/30 text-rose-300 text-[10px] font-black uppercase tracking-wider hover:bg-rose-500/30 transition-all">
+                        <i class="fa-solid fa-plus mr-1"></i> File IR
+                    </button>
+                    <button onclick="document.getElementById('employee-ir-modal').classList.add('hidden')" class="text-space-400 hover:text-white p-1 ml-2"><i class="fa-solid fa-circle-xmark text-2xl"></i></button>
+                </div>
+            </div>
+
+            <div class="space-y-3">
+                ${itemsHtml}
+            </div>
+        </div>`;
+
+        modal.classList.remove('hidden');
     }
 
     function openReportDetailModal(reportId) {
