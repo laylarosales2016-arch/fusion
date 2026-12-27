@@ -5168,9 +5168,9 @@
         if (!modal) {
             modal = document.createElement('div');
             modal.id = 'employee-ir-modal';
-            modal.className = "fixed inset-0 z-[120] flex items-center justify-center p-4 backdrop-blur-xl bg-space-950/80 overflow-y-auto";
             document.body.appendChild(modal);
         }
+        modal.className = "fixed inset-0 z-[150] flex items-center justify-center p-4 backdrop-blur-xl bg-space-950/80 overflow-y-auto";
 
         let itemsHtml = '';
         if (empReports.length === 0) {
@@ -5346,9 +5346,10 @@
         if (!modal) {
             modal = document.createElement('div');
             modal.id = 'report-detail-modal';
-            modal.className = 'fixed inset-0 z-50 bg-black/80 backdrop-blur-xl flex items-center justify-center p-4 overflow-y-auto';
             document.body.appendChild(modal);
         }
+        modal.className = 'fixed inset-0 z-[200] bg-black/80 backdrop-blur-xl flex items-center justify-center p-4 overflow-y-auto';
+        modal.classList.remove('hidden');
 
         modal.innerHTML = `
             <div class="relative max-w-2xl w-full bg-space-900/95 border border-white/10 rounded-3xl p-6 md:p-8 shadow-2xl backdrop-blur-2xl my-8">
@@ -5462,31 +5463,31 @@
         if (!modal) {
             modal = document.createElement('div');
             modal.id = 'report-photo-modal';
-            modal.className = 'fixed inset-0 z-50 bg-black/90 backdrop-blur-xl flex flex-col items-center justify-center p-4';
-            modal.innerHTML = `
-                <div id="report-photo-modal-box" class="relative max-w-4xl w-full max-h-[90vh] flex flex-col items-center">
-                    <div class="w-full flex items-center justify-between mb-3 px-2">
-                        <div class="flex items-center gap-2">
-                            <span id="report-photo-title" class="text-xs font-black text-cyan-400 uppercase tracking-widest">Report Photo</span>
-                            <span id="report-photo-fullscreen-tag" class="hidden text-[9px] font-black text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-md uppercase tracking-wider">Original Quality</span>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <button onclick="togglePhotoFullscreen()" class="bg-cyan-500/20 border border-cyan-500/30 text-cyan-400 px-3 py-1.5 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-cyan-500/30 transition-all flex items-center gap-1.5" title="Double click photo or click to toggle fullscreen">
-                                <i class="fa-solid fa-expand text-[10px]"></i> Fullscreen
-                            </button>
-                            <a id="report-photo-open-btn" href="#" target="_blank" class="bg-cyan-500/20 border border-cyan-500/30 text-cyan-400 px-3 py-1.5 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-cyan-500/30 transition-all flex items-center gap-1.5">
-                                <i class="fa-solid fa-up-right-from-square text-[10px]"></i> Open Link
-                            </a>
-                            <button onclick="if(isPhotoFullscreen) togglePhotoFullscreen(); document.getElementById('report-photo-modal').classList.add('hidden')" class="bg-rose-500/20 border border-rose-500/30 text-rose-400 px-3 py-1.5 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-rose-500/30 transition-all">Close ✕</button>
-                        </div>
-                    </div>
-                    <div class="w-full max-h-[80vh] flex items-center justify-center overflow-auto rounded-2xl border border-white/10 bg-space-950 p-2 shadow-2xl">
-                        <img id="report-photo-img" src="" ondblclick="togglePhotoFullscreen()" title="Double-click to toggle Fullscreen Original Quality" class="max-w-full max-h-[75vh] object-contain rounded-xl shadow-lg cursor-zoom-in transition-all duration-300">
-                    </div>
-                    <p class="text-[9px] text-space-400 font-bold uppercase tracking-widest mt-2"><i class="fa-solid fa-hand-pointer text-cyan-400 mr-1"></i> Double-click image to toggle Fullscreen Original Quality</p>
-                </div>`;
             document.body.appendChild(modal);
         }
+        modal.className = 'fixed inset-0 z-[300] bg-black/90 backdrop-blur-xl flex flex-col items-center justify-center p-4';
+        modal.innerHTML = `
+            <div id="report-photo-modal-box" class="relative max-w-4xl w-full max-h-[90vh] flex flex-col items-center">
+                <div class="w-full flex items-center justify-between mb-3 px-2">
+                    <div class="flex items-center gap-2">
+                        <span id="report-photo-title" class="text-xs font-black text-cyan-400 uppercase tracking-widest">Report Photo</span>
+                        <span id="report-photo-fullscreen-tag" class="hidden text-[9px] font-black text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-md uppercase tracking-wider">Original Quality</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="togglePhotoFullscreen()" class="bg-cyan-500/20 border border-cyan-500/30 text-cyan-400 px-3 py-1.5 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-cyan-500/30 transition-all flex items-center gap-1.5" title="Double click photo or click to toggle fullscreen">
+                            <i class="fa-solid fa-expand text-[10px]"></i> Fullscreen
+                        </button>
+                        <a id="report-photo-open-btn" href="#" target="_blank" class="bg-cyan-500/20 border border-cyan-500/30 text-cyan-400 px-3 py-1.5 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-cyan-500/30 transition-all flex items-center gap-1.5">
+                            <i class="fa-solid fa-up-right-from-square text-[10px]"></i> Open Link
+                        </a>
+                        <button onclick="if(isPhotoFullscreen) togglePhotoFullscreen(); document.getElementById('report-photo-modal').classList.add('hidden')" class="bg-rose-500/20 border border-rose-500/30 text-rose-400 px-3 py-1.5 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-rose-500/30 transition-all">Close ✕</button>
+                    </div>
+                </div>
+                <div class="w-full max-h-[80vh] flex items-center justify-center overflow-auto rounded-2xl border border-white/10 bg-space-950 p-2 shadow-2xl">
+                    <img id="report-photo-img" src="" ondblclick="togglePhotoFullscreen()" title="Double-click to toggle Fullscreen Original Quality" class="max-w-full max-h-[75vh] object-contain rounded-xl shadow-lg cursor-zoom-in transition-all duration-300">
+                </div>
+                <p class="text-[9px] text-space-400 font-bold uppercase tracking-widest mt-2"><i class="fa-solid fa-hand-pointer text-cyan-400 mr-1"></i> Double-click image to toggle Fullscreen Original Quality</p>
+            </div>`;
 
         isPhotoFullscreen = false;
         const modalBox = document.getElementById('report-photo-modal-box');

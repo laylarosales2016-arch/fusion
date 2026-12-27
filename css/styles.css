@@ -295,3 +295,60 @@ input[type="date"]::-webkit-calendar-picker-indicator {
         display: inline-block !important;
     }
 }
+
+/* ==========================================================================
+   UNIVERSAL RESPONSIVE MODAL & DIALOG BOX ENHANCEMENTS
+   Guarantees all dialog boxes, popups, and overlays fit on every mobile,
+   tablet, and desktop screen with smooth scrolling and zero overflow.
+   ========================================================================== */
+
+/* Universal Backdrop Scroll Handling */
+.fixed.inset-0 {
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    padding: 12px !important;
+}
+
+/* Ensure inner modal cards are viewport bounded and scrollable */
+.fixed.inset-0 > div {
+    max-height: 92vh !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    margin-top: auto !important;
+    margin-bottom: auto !important;
+}
+
+@media (max-width: 640px) {
+    .fixed.inset-0 {
+        padding: 6px !important;
+    }
+
+    /* Modal cards on mobile screens */
+    .fixed.inset-0 > div {
+        width: 100% !important;
+        max-width: 100% !important;
+        max-height: 94vh !important;
+        padding: 16px 14px !important;
+        border-radius: 20px !important;
+    }
+
+    /* Stack grid inputs vertically inside mobile modal dialogs */
+    .fixed.inset-0 .grid-cols-2,
+    .fixed.inset-0 .grid-cols-3,
+    .fixed.inset-0 .grid-cols-4,
+    .fixed.inset-0 .sm\:grid-cols-2,
+    .fixed.inset-0 .sm\:grid-cols-3,
+    .fixed.inset-0 .sm\:grid-cols-4 {
+        grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+    }
+
+    /* Modal Action Buttons responsiveness on mobile */
+    .fixed.inset-0 .flex {
+        flex-wrap: wrap !important;
+    }
+
+    .fixed.inset-0 button {
+        max-width: 100% !important;
+    }
+}
