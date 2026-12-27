@@ -46,9 +46,76 @@ async function openIRFormModalWithData(r) {
         document.body.appendChild(modal);
     }
 
-    const empNoClean = String(r.employee_id || r.employeeId || (currentVaultEmp ? currentVaultEmp.employee_no || currentVaultEmp.id : '')).trim();
-    const empName = r.offender_name || (currentVaultEmp ? `${currentVaultEmp.first_name} ${currentVaultEmp.last_name}` : 'Employee');
-    const empPos = (currentVaultEmp ? currentVaultEmp.position : 'Crew Member') || 'Crew Member';
+    let empNoClean = String(r.employee_id || r.employee_no || r.offender_emp_no || r.offender_id || (currentVaultEmp ? currentVaultEmp.employee_no || currentVaultEmp.id : '')).trim();
+    if (!empNoClean && r.id && typeof r.id === 'string' && r.id.startsWith('IR-')) {
+        const parts = r.id.split('-');
+        if (parts.length >= 2 && /^\d+$/.test(parts[1])) empNoClean = parts[1];
+    }
+    let empName = r.offender_name || r.employee_name || (currentVaultEmp ? `${currentVaultEmp.first_name} ${currentVaultEmp.last_name}` : 'Employee');
+
+    const allEmpsList = window.allEmployeesList || window.employees || (typeof employees !== 'undefined' ? employees : []);
+    let targetEmp = Array.isArray(allEmpsList) ? allEmpsList.find(e => {
+        if (empNoClean && (String(e.employee_no).trim() === empNoClean || String(e.id).trim() === empNoClean)) return true;
+        if (empName) {
+            const full1 = `${e.first_name || ''} ${e.last_name || ''}`.trim().toLowerCase();
+            const full2 = `${e.last_name || ''} ${e.first_name || ''}`.trim().toLowerCase();
+            const target = empName.toLowerCase().trim();
+            if (full1 === target || full2 === target || target.includes(full1) || full1.includes(target)) return true;
+        }
+        return false;
+    }) : null;
+
+    if (targetEmp) {
+        if (!empName || empName === 'Employee') empName = `${targetEmp.first_name || ''} ${targetEmp.last_name || ''}`.trim();
+        if (!empNoClean) empNoClean = targetEmp.employee_no;
+    }
+
+    const resolvePosTag = (e, no, name) => {
+        const STORE_MAP = {
+            '152398': 'SO', '16249': 'SC', '848985': 'SC', '11436': 'SC',
+            '856638': 'Assembler', '853485': 'Assembler', '860943': 'Assembler',
+            '380843': 'Fryman', '858838': 'Fryman', '858872': 'Noodles',
+            '858839': 'Noodles', '858852': 'Backup', '858820': 'Backup', '858836': 'Cashier'
+        };
+        const idKey = no || (e ? e.employee_no : '');
+        if (idKey && STORE_MAP[idKey]) return STORE_MAP[idKey];
+
+        if (name) {
+            const nu = name.toUpperCase();
+            if (nu.includes('CHARLIE') || nu.includes('FRANCISCO')) return 'Assembler';
+            if (nu.includes('CLARENCE') || nu.includes('ARTABA')) return 'Fryman';
+            if (nu.includes('ELLEIN') || nu.includes('MACABANTI') || nu.includes('MILADO')) return 'Backup';
+            if (nu.includes('AIRA') || nu.includes('AVANCENA')) return 'Cashier';
+            if (nu.includes('TRUNKS') || nu.includes('GONZALES')) return 'Assembler';
+            if (nu.includes('MIRWIN') || nu.includes('BALATUCAN')) return 'Noodles';
+            if (nu.includes('MARK KEVIN') || nu.includes('CANLAS')) return 'Noodles';
+            if (nu.includes('CAMILLE') || nu.includes('SUAREZ')) return 'Backup';
+            if (nu.includes('ROY') || nu.includes('REVAMONTE')) return 'Fryman';
+            if (nu.includes('ARWIN') || nu.includes('BASA')) return 'SO';
+            if (nu.includes('MELODY') || nu.includes('BATURI')) return 'SC';
+            if (nu.includes('ANGELICA') || nu.includes('BAUTISTA')) return 'SC';
+            if (nu.includes('JOSH') || nu.includes('ORDONEZ')) return 'SC';
+        }
+
+        if (e) {
+            let p = (e.position || '').trim();
+            if (p && p.toLowerCase() !== 'crew' && p.toLowerCase() !== 'crew member') return p;
+            if (e.scheduler_position && e.scheduler_position.trim() && e.scheduler_position.trim().toLowerCase() !== 'crew') return e.scheduler_position.trim();
+            if (e.station && e.station.trim() && e.station.trim().toLowerCase() !== 'crew') return e.station.trim();
+            let certs = [];
+            if (Array.isArray(e.certified_positions)) certs = e.certified_positions;
+            else if (typeof e.certified_positions === 'string' && e.certified_positions.trim()) {
+                try { certs = JSON.parse(e.certified_positions); } catch(err) { certs = [e.certified_positions]; }
+            }
+            if (certs.length > 0) {
+                const valid = certs.filter(c => c && c.trim() && c.trim().toLowerCase() !== 'crew');
+                if (valid.length > 0) return valid.join(' / ');
+            }
+        }
+        return (e && e.position) ? e.position : 'Crew';
+    };
+
+    const empPos = resolvePosTag(targetEmp || currentVaultEmp, empNoClean, empName);
     const storeName = 'Chowking SM Clark';
     const incDate = r.incident_date || r.date || new Date().toISOString().split('T')[0];
 
@@ -241,9 +308,75 @@ async function executeIRPrint(reportId) {
     let r = (window.currentIRData && String(window.currentIRData.id) === String(reportId)) ? window.currentIRData : (reports.find(item => String(item.id) === String(reportId)) || window.currentIRData);
     if (!r) return alert("Incident report data not available for printing.");
 
-    const empNoClean = String(r.employee_id || r.employeeId || (currentVaultEmp ? currentVaultEmp.employee_no || currentVaultEmp.id : '')).trim();
-    const empName = r.offender_name || (currentVaultEmp ? `${currentVaultEmp.first_name} ${currentVaultEmp.last_name}` : 'Employee');
-    const empPos = (currentVaultEmp ? currentVaultEmp.position : 'Crew Member') || 'Crew Member';
+    let empNoClean = String(r.employee_id || r.employee_no || r.offender_emp_no || r.offender_id || (currentVaultEmp ? currentVaultEmp.employee_no || currentVaultEmp.id : '')).trim();
+    if (!empNoClean && r.id && typeof r.id === 'string' && r.id.startsWith('IR-')) {
+        const parts = r.id.split('-');
+        if (parts.length >= 2 && /^\d+$/.test(parts[1])) empNoClean = parts[1];
+    }
+    let empName = r.offender_name || r.employee_name || (currentVaultEmp ? `${currentVaultEmp.first_name} ${currentVaultEmp.last_name}` : 'Employee');
+
+    let targetEmp = Array.isArray(emps) ? emps.find(e => {
+        if (empNoClean && (String(e.employee_no).trim() === empNoClean || String(e.id).trim() === empNoClean)) return true;
+        if (empName) {
+            const full1 = `${e.first_name || ''} ${e.last_name || ''}`.trim().toLowerCase();
+            const full2 = `${e.last_name || ''} ${e.first_name || ''}`.trim().toLowerCase();
+            const target = empName.toLowerCase().trim();
+            if (full1 === target || full2 === target || target.includes(full1) || full1.includes(target)) return true;
+        }
+        return false;
+    }) : null;
+
+    if (targetEmp) {
+        if (!empName || empName === 'Employee') empName = `${targetEmp.first_name || ''} ${targetEmp.last_name || ''}`.trim();
+        if (!empNoClean) empNoClean = targetEmp.employee_no;
+    }
+
+    const resolvePosTag = (e, no, name) => {
+        const STORE_MAP = {
+            '152398': 'SO', '16249': 'SC', '848985': 'SC', '11436': 'SC',
+            '856638': 'Assembler', '853485': 'Assembler', '860943': 'Assembler',
+            '380843': 'Fryman', '858838': 'Fryman', '858872': 'Noodles',
+            '858839': 'Noodles', '858852': 'Backup', '858820': 'Backup', '858836': 'Cashier'
+        };
+        const idKey = no || (e ? e.employee_no : '');
+        if (idKey && STORE_MAP[idKey]) return STORE_MAP[idKey];
+
+        if (name) {
+            const nu = name.toUpperCase();
+            if (nu.includes('CHARLIE') || nu.includes('FRANCISCO')) return 'Assembler';
+            if (nu.includes('CLARENCE') || nu.includes('ARTABA')) return 'Fryman';
+            if (nu.includes('ELLEIN') || nu.includes('MACABANTI') || nu.includes('MILADO')) return 'Backup';
+            if (nu.includes('AIRA') || nu.includes('AVANCENA')) return 'Cashier';
+            if (nu.includes('TRUNKS') || nu.includes('GONZALES')) return 'Assembler';
+            if (nu.includes('MIRWIN') || nu.includes('BALATUCAN')) return 'Noodles';
+            if (nu.includes('MARK KEVIN') || nu.includes('CANLAS')) return 'Noodles';
+            if (nu.includes('CAMILLE') || nu.includes('SUAREZ')) return 'Backup';
+            if (nu.includes('ROY') || nu.includes('REVAMONTE')) return 'Fryman';
+            if (nu.includes('ARWIN') || nu.includes('BASA')) return 'SO';
+            if (nu.includes('MELODY') || nu.includes('BATURI')) return 'SC';
+            if (nu.includes('ANGELICA') || nu.includes('BAUTISTA')) return 'SC';
+            if (nu.includes('JOSH') || nu.includes('ORDONEZ')) return 'SC';
+        }
+
+        if (e) {
+            let p = (e.position || '').trim();
+            if (p && p.toLowerCase() !== 'crew' && p.toLowerCase() !== 'crew member') return p;
+            if (e.scheduler_position && e.scheduler_position.trim() && e.scheduler_position.trim().toLowerCase() !== 'crew') return e.scheduler_position.trim();
+            if (e.station && e.station.trim() && e.station.trim().toLowerCase() !== 'crew') return e.station.trim();
+            let certs = [];
+            if (Array.isArray(e.certified_positions)) certs = e.certified_positions;
+            else if (typeof e.certified_positions === 'string' && e.certified_positions.trim()) {
+                try { certs = JSON.parse(e.certified_positions); } catch(err) { certs = [e.certified_positions]; }
+            }
+            if (certs.length > 0) {
+                const valid = certs.filter(c => c && c.trim() && c.trim().toLowerCase() !== 'crew');
+                if (valid.length > 0) return valid.join(' / ');
+            }
+        }
+        return (e && e.position) ? e.position : 'Crew';
+    };
+
+    const empPos = resolvePosTag(targetEmp || currentVaultEmp, empNoClean, empName);
     const storeName = 'Chowking SM Clark';
     const incDate = r.incident_date || r.date || new Date().toISOString().split('T')[0];
 
