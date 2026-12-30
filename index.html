@@ -8317,10 +8317,10 @@
         return '';
     }
 
-    function getBreaklistSignatureHtml(emp, maxH, maxW) {
+    function getBreaklistSignatureHtml(emp, sigH, sigW) {
         if (!emp) return '';
-        maxH = maxH || 20;
-        maxW = maxW || 80;
+        sigH = sigH || 38;
+        sigW = sigW || 115;
 
         const empNo = String(emp.employee_no || emp.employeeNo || emp.id || '').trim();
         if (!empNo) return '';
@@ -8364,7 +8364,7 @@
         const firstUrl = uniqueCandidates[0];
         const restUrlsJson = JSON.stringify(uniqueCandidates.slice(1)).replace(/"/g, '&quot;');
 
-        return `<div style="position: relative; height: ${maxH}px; width: ${maxW}px; margin: 0 auto; overflow: hidden; display: flex; align-items: center; justify-content: center;"><img src="${firstUrl}" data-fallbacks="${restUrlsJson}" style="max-height: ${maxH}px; max-width: ${maxW}px; object-fit: contain; display: block; visibility: visible;" onerror="handleBreaklistSigError(this)" onload="this.style.visibility='visible'; this.style.display='block'; if(this.parentElement){this.parentElement.style.display='flex'; this.parentElement.style.visibility='visible';}"></div>`;
+        return `<div style="position: relative; width: 100%; height: 18px; overflow: visible; pointer-events: none; display: flex; align-items: center; justify-content: center; text-align: center;"><div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: ${sigW}px; height: ${sigH}px; overflow: visible; pointer-events: none; display: flex; align-items: center; justify-content: center; z-index: 10;"><img src="${firstUrl}" data-fallbacks="${restUrlsJson}" style="max-height: ${sigH}px; max-width: ${sigW}px; width: auto; height: auto; object-fit: contain; object-position: center; display: block; margin: 0 auto; visibility: visible; filter: contrast(1.25) brightness(0.9); mix-blend-mode: multiply;" onerror="handleBreaklistSigError(this)" onload="this.style.visibility='visible'; this.style.display='block'; if(this.parentElement){this.parentElement.style.display='flex'; this.parentElement.style.visibility='visible';}"></div></div>`;
     }
 
     function handleBreaklistSigError(img) {
@@ -8523,7 +8523,7 @@
 
             let sigHtml = '';
             if (hasWorkingSchedule) {
-                sigHtml = getBreaklistSignatureHtml(emp, 18, 80);
+                sigHtml = getBreaklistSignatureHtml(emp, 38, 115);
             }
 
             const displaySched = h.isAbsent ? (schedText ? `${schedText} (ABSENT)` : 'ABSENT') : schedText;
@@ -8848,7 +8848,7 @@
 
                 let sigCell = '';
                 if (hasWorkingSchedule) {
-                    sigCell = getBreaklistSignatureHtml(emp, 22, 95);
+                    sigCell = getBreaklistSignatureHtml(emp, 38, 115);
                 }
 
                 const displaySched = h.isAbsent ? (schedText ? `${schedText} (ABSENT)` : 'ABSENT') : schedText;
